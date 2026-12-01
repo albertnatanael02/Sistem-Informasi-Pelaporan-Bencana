@@ -50,17 +50,18 @@ if ($petugas = $stmt->fetch()) {
     }
 }
 
-// 3. Cek Tabel Masyarakat (Diarahkan ke folder pages/warga/)
-$stmt = $pdo->prepare("SELECT id_masyarakat AS id, id_desa, nama_masyarakat AS nama, password_hash FROM masyarakat WHERE username = :u LIMIT 1");
+// 3. Cek Tabel Masyarakat (Diarahkan ke folder pages/masyarakat/)
+$stmt = $pdo->prepare("SELECT id_masyarakat AS id, id_desa, nik, nama_masyarakat AS nama, password_hash FROM masyarakat WHERE username = :u LIMIT 1");
 $stmt->execute(['u' => $username]);
 if ($warga = $stmt->fetch()) {
     if (!empty($warga['password_hash']) && password_verify($password, $warga['password_hash'])) {
         session_regenerate_id(true);
         $_SESSION['user_id'] = $warga['id'];
         $_SESSION['id_desa'] = $warga['id_desa'];
+        $_SESSION['nik']     = $warga['nik'];
         $_SESSION['nama']    = $warga['nama'];
-        $_SESSION['role']    = 'warga';
-        header("Location: ../warga/dashboard.php");
+        $_SESSION['role']    = 'masyarakat';
+        header("Location: ../pages/masyarakat/dashboard.php");
         exit;
     }
 }
