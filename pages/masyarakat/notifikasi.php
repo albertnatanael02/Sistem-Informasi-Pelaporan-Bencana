@@ -48,6 +48,8 @@ $unread_count = $stmt_unread->fetchColumn();
     <title>Notifikasi - SIPB</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="../assets/masyarakat.css" />
+    <script src="../assets/masyarakat.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
     
@@ -117,17 +119,5 @@ $unread_count = $stmt_unread->fetchColumn();
             <?php endif; ?>
         </div>
     </main>
-
-    <!-- Script untuk menandai dibaca  -->
-    <script>
-        // Tandai semua sebagai dibaca saat halaman dibuka
-        document.querySelectorAll('div[id^="notif-"]').forEach(el => {
-            fetch('<?=dirname($_SERVER['PHP_SELF'])?>/proses-mark-read.php', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({id: el.id.replace('notif-', '')})
-            }).catch(()=>{});
-        });
-    </script>
 </body>
 </html>

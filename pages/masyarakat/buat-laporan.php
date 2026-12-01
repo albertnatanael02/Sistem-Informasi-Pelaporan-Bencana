@@ -118,6 +118,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Buat Laporan Bencana - SIPB</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="../assets/masyarakat.css" />
+    <script>window.userId = <?= $_SESSION['user_id'] ?>;</script>
+    <script src="../assets/masyarakat.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
     <header class="bg-white shadow-sm sticky top-0 z-50 border-b border-slate-200 p-4">
@@ -255,112 +258,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </form>
         </div>
     </main>
-
-    <!-- Script Implementasi Draft Offline (localStorage) -->
-    <script>
-        const form = document.getElementById('laporan-form');
-        const draftKey = 'sipb_laporan_draft_<?= $_SESSION['user_id'] ?>';
-        const statusDot = document.getElementById('status-dot');
-        const statusText = document.getElementById('status-text');
-
-        // Form fields to save
-        const fieldIds = ['jenis_bencana', 'desa_id', 'alamat_lokasi', 'tanggal_kejadian', 'waktu_kejadian', 'sekolah_id', 'jumlah_korban', 'judul_laporan', 'deskripsi'];
-
-        // 1. Load Draft on startup if exists
-        window.addEventListener('DOMContentLoaded', () => {
-            const savedDraft = localStorage.getItem(draftKey);
-            if (savedDraft) {
-                try {
-                    const data = JSON.parse(savedDraft);
-                    fieldIds.forEach(id => {
-                        if (data[id] !== undefined && document.getElementById(id)) {
-                            document.getElementById(id).value = data[id];
-                        }
-                    });
-                    // Trigger MBG toggle if jenis_bencana = 1
-                    if (data['jenis_bencana'] === '1') {
-                        document.getElementById('mbg_form').classList.remove('hidden');
-                    }
-                    showStatus('Draft Tersimpan Lokal (Offline)', 'bg-amber-500');
-                } catch (e) {
-                    console.error("Gagal memuat draft", e);
-                }
-            }
-            checkOnlineStatus();
-        });
-
-        // 2. Auto-save draft on input change
-        fieldIds.forEach(id => {
-            const el = document.getElementById(id);
-            if (el) {
-                el.addEventListener('input', () => {
-                    saveDraftToLocalStorage();
-                });
-                el.addEventListener('change', () => {
-                    saveDraftToLocalStorage();
-                });
-            }
-        });
-
-        function saveDraftToLocalStorage() {
-            const data = {};
-            fieldIds.forEach(id => {
-                const el = document.getElementById(id);
-                if (el) data[id] = el.value;
-            });
-            localStorage.setItem(draftKey, JSON.stringify(data));
-            if (!navigator.onLine) {
-                showStatus('Koneksi Terputus - Draft Disimpan Offline', 'bg-red-500');
-            } else {
-                showStatus('Draft Tersimpan Otomatis', 'bg-blue-500');
-            }
-        }
-
-        function manualSaveDraft() {
-            saveDraftToLocalStorage();
-            alert('Draft laporan berhasil disimpan secara lokal.');
-        }
-
-        // 3. Toggle MBG Form
-        document.getElementById('jenis_bencana').addEventListener('change', function() {
-            const mbgForm = document.getElementById('mbg_form');
-            if (this.value === '1') {
-                mbgForm.classList.remove('hidden');
-            } else {
-                mbgForm.classList.add('hidden');
-            }
-            saveDraftToLocalStorage();
-        });
-
-        // 4. Clear draft on successful submit
-        form.addEventListener('submit', () => {
-            localStorage.removeItem(draftKey);
-        });
-
-        // 5. Network Status listener
-        window.addEventListener('online', () => {
-            checkOnlineStatus();
-            // Optional: Auto submit draft if desired, but SRS says "memberikan opsi atau melakukan pengiriman ulang"
-            if (localStorage.getItem(draftKey)) {
-                if (confirm('Koneksi internet kembali pulih dan ditemukan Draft Laporan tersimpan offline. Apakah Anda ingin mengirimkannya sekarang?')) {
-                    form.submit();
-                }
-            }
-        });
-
-        window.addEventListener('offline', () => {
-            checkOnlineStatus();
-        });
-
-        function checkOnlineStatus() {
-            if (navigator.onLine) {
-                statusDot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
-                statusText.textContent = "Online (Siap Kirim)";
-            } else {
-                statusDot.className = "w-2 h-2 rounded-full bg-red-500 animate-pulse";
-                statusText.textContent = "Offline (Mode Draft Aktif)";
-            }
-        }
-    </script>
 </body>
 </html>

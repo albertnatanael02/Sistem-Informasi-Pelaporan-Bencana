@@ -62,6 +62,8 @@ $riwayat_list = $stmt_riwayat->fetchAll();
     <title>Detail Laporan - SIPB</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="../assets/masyarakat.css" />
+    <script src="../assets/masyarakat.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
     

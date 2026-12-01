@@ -41,6 +41,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' || isset($_GET['kode'])) {
     <title>Lacake Laporan (Cek Status) - SIPB</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="../assets/masyarakat.css" />
+    <script src="../assets/masyarakat.js"></script>
 </head>
 <body class="bg-slate-50 min-h-screen font-sans">
     <?php include '../../components/navbar.php'; ?>
