@@ -67,7 +67,7 @@ $riwayat_list = $stmt_riwayat->fetchAll();
     
     <header class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-50">
         <div class="max-w-4xl mx-auto px-4 h-20 flex justify-between items-center">
-            <a href="laporan.php" class="flex items-center gap-3">
+            <a href="../../index.php" class="flex items-center gap-3">
                 <div class="w-10 h-10 bg-red-600 rounded-xl flex items-center justify-center text-white">
                     <i class="fa-solid fa-triangle-exclamation"></i>
                 </div>
@@ -76,9 +76,14 @@ $riwayat_list = $stmt_riwayat->fetchAll();
                     <span class="block text-xs text-slate-500">SIPB Portal Masyarakat</span>
                 </div>
             </a>
-            <a href="laporan.php" class="text-sm font-semibold text-slate-600 hover:text-red-600">
-                <i class="fa-solid fa-arrow-left mr-1"></i> Kembali
-            </a>
+            <div class="flex gap-3 text-sm font-semibold text-slate-600">
+                <a href="../../index.php" class="hover:text-red-600">Beranda</a>
+                <a href="laporan.php" class="hover:text-red-600">Laporan Saya</a>
+                <a href="dashboard.php" class="hover:text-red-600">Dashboard</a>
+                <a href="buat-laporan.php" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg">
+                    <i class="fa-solid fa-bullhorn mr-1.5"></i> Laporkan
+                </a>
+            </div>
         </div>
     </header>
 

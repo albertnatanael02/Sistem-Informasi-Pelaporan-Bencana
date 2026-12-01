@@ -122,10 +122,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
     <header class="bg-white shadow-sm sticky top-0 z-50 border-b border-slate-200 p-4">
         <div class="max-w-7xl mx-auto flex justify-between items-center">
-            <a href="dashboard.php" class="text-xl font-extrabold text-red-600 flex items-center gap-2">
-                <i class="fa-solid fa-triangle-exclamation"></i> SIPB Warga
+            <a href="../../index.php" class="text-xl font-extrabold text-red-600 flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation"></i> SIPB
             </a>
             <nav class="flex gap-4 text-sm font-semibold text-slate-600">
+                <a href="../../index.php" class="hover:text-red-600">Beranda</a>
                 <a href="dashboard.php" class="hover:text-red-600">Dashboard</a>
                 <a href="laporan.php" class="hover:text-red-600">Laporan Saya</a>
             </nav>

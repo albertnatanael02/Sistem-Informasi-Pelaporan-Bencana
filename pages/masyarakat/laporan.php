@@ -49,7 +49,7 @@ $laporan_list = $stmt->fetchAll();
     
     <header class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 h-20 flex justify-between items-center">
-            <a href="dashboard.php" class="flex items-center gap-3">
+            <a href="../../index.php" class="flex items-center gap-3">
                 <div class="w-10 h-10 bg-red-600 rounded-xl flex items-center justify-center text-white">
                     <i class="fa-solid fa-triangle-exclamation"></i>
                 </div>
@@ -58,9 +58,13 @@ $laporan_list = $stmt->fetchAll();
                     <span class="block text-xs text-slate-500">Dashboard Masyarakat</span>
                 </div>
             </a>
-            <a href="buat-laporan.php" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-bold">
-                <i class="fa-solid fa-bullhorn mr-1.5"></i> Laporkan Bencana
-            </a>
+            <div class="flex gap-3 text-sm font-semibold text-slate-600">
+                <a href="../../index.php" class="hover:text-red-600">Beranda</a>
+                <a href="dashboard.php" class="hover:text-red-600">Dashboard</a>
+                <a href="buat-laporan.php" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg">
+                    <i class="fa-solid fa-bullhorn mr-1.5"></i> Laporkan Bencana
+                </a>
+            </div>
         </div>
     </header>
 

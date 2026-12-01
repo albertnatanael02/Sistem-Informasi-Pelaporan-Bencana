@@ -70,6 +70,7 @@ session_start();
                     <i class="fa-solid fa-bullhorn"></i> Lapor Bencana
                 </a>
             </div>
+            </div>
         </div>
     </header>
 
