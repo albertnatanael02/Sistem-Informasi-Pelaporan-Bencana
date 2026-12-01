@@ -137,9 +137,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="flex justify-between items-center mb-6">
                 <div>
                     <h1 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
-                        <i class="fa-solid fa-bullhorn text-red-600"></i> Buat Laporan Bencana (FR-01)
+                        <i class="fa-solid fa-bullhorn text-red-600"></i> Buat Laporan Bencana 
                     </h1>
-                    <p class="text-xs text-slate-500 mt-1">Dilengkapi fitur Draft Offline otomatis (Bagian 5.4 SRS).</p>
+                    <p class="text-xs text-slate-500 mt-1">Dilengkapi fitur Draft Offline otomatis.</p>
                 </div>
                 <!-- Indikator Status Draft / Koneksi -->
                 <div id="connection-status" class="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 flex items-center gap-2">

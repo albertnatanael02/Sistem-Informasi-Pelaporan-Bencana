@@ -27,12 +27,12 @@ if (!$laporan) {
     exit;
 }
 
-// Ambil Foto (REQ-4)
+// Ambil Foto 
 $stmt_foto = $pdo->prepare("SELECT * FROM foto_laporan WHERE id_laporan = :id");
 $stmt_foto->execute(['id' => $id_laporan]);
 $foto_list = $stmt_foto->fetchAll();
 
-// Ambil Update Laporan (REQ-45, REQ-47)
+// Ambil Update Laporan 
 $stmt_update = $pdo->prepare("
     SELECT ul.*, m.nama_masyarakat 
     FROM update_laporan ul
@@ -43,7 +43,7 @@ $stmt_update = $pdo->prepare("
 $stmt_update->execute(['id' => $id_laporan]);
 $update_list = $stmt_update->fetchAll();
 
-// Ambil Riwayat Status (REQ-44)
+// Ambil Riwayat Status 
 $stmt_riwayat = $pdo->prepare("
     SELECT rsl.*, p.nama_petugas 
     FROM riwayat_status_laporan rsl
@@ -153,7 +153,7 @@ $riwayat_list = $stmt_riwayat->fetchAll();
             <?php endif; ?>
         </div>
 
-        <!-- Riwayat Perkembangan (REQ-44, REQ-45) -->
+        <!-- Riwayat Perkembangan  -->
         <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6">
             <h2 class="text-lg font-bold text-slate-900 mb-5 flex items-center gap-2">
                 <i class="fa-solid fa-clock-rotate-left text-red-600"></i> Riwayat Perkembangan & Update
@@ -190,7 +190,7 @@ $riwayat_list = $stmt_riwayat->fetchAll();
                         </div>
                     <?php endforeach; ?>
 
-                    <!-- Update dari Masyarakat (REQ-47) -->
+                    <!-- Update dari Masyarakat  -->
                     <?php foreach($update_list as $up): ?>
                         <div class="relative pb-5">
                             <div class="absolute left-[-11px] top-0 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white z-10"></div>

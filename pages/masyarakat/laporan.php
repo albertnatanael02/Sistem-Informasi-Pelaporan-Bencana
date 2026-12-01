@@ -9,7 +9,7 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'masyarakat') {
 
 $id_masyarakat = $_SESSION['user_id'];
 
-// REQ-42: Laporan Saya - Tampilkan semua laporan milik user dengan pagination
+// Laporan Saya - Tampilkan semua laporan milik user dengan pagination
 $page = (int)($_GET['page'] ?? 1);
 $per_page = 10;
 $offset = ($page - 1) * $per_page;

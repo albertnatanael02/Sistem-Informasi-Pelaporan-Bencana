@@ -127,7 +127,7 @@ $notif_list = $stmt_notif->fetchAll();
             <div class="lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
                 <div class="flex justify-between items-center mb-5">
                     <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                        <i class="fa-solid fa-list-check text-red-600"></i> Laporan Saya Terkini (REQ-41)
+                        <i class="fa-solid fa-list-check text-red-600"></i> Laporan Saya Terkini 
                     </h2>
                     <a href="laporan.php" class="text-xs font-bold text-red-600 hover:underline">Lihat Semua</a>
                 </div>
@@ -182,7 +182,7 @@ $notif_list = $stmt_notif->fetchAll();
             <div class="lg:col-span-4 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
                 <div class="flex justify-between items-center mb-5">
                     <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                        <i class="fa-solid fa-bell text-amber-600"></i> Notifikasi (FR-07)
+                        <i class="fa-solid fa-bell text-amber-600"></i> Notifikasi
                     </h2>
                 </div>
 

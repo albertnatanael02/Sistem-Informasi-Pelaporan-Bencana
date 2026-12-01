@@ -9,7 +9,7 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'masyarakat') {
 
 $id_masyarakat = $_SESSION['user_id'];
 
-// REQ-53, REQ-54, REQ-55: Riwayat Notifikasi
+// Riwayat Notifikasi
 $page = (int)($_GET['page'] ?? 1);
 $per_page = 10;
 $offset = ($page - 1) * $per_page;
@@ -35,7 +35,7 @@ $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 $stmt->execute();
 $notifikasi_list = $stmt->fetchAll();
 
-// Hitung jumlah tidak dibaca (REQ-54)
+// Hitung jumlah tidak dibaca
 $stmt_unread = $pdo->prepare("SELECT COUNT(*) FROM notifikasi WHERE id_masyarakat = :id AND status_dibaca = FALSE");
 $stmt_unread->execute(['id' => $id_masyarakat]);
 $unread_count = $stmt_unread->fetchColumn();
@@ -68,9 +68,9 @@ $unread_count = $stmt_unread->fetchColumn();
     <main class="max-w-4xl mx-auto px-4 py-8">
         <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-10 shadow-sm">
             <h1 class="text-2xl font-bold text-slate-900 mb-2 flex items-center gap-2">
-                <i class="fa-solid fa-bell text-amber-600"></i> Riwayat Notifikasi (REQ-53)
+                <i class="fa-solid fa-bell text-amber-600"></i> Riwayat Notifikasi
             </h1>
-            <p class="text-xs text-slate-500 mb-6">Anda memiliki <strong><?= $unread_count ?> </strong>notifikasi belum dibaca. (REQ-54)</p>
+            <p class="text-xs text-slate-500 mb-6">Anda memiliki <strong><?= $unread_count ?> </strong>notifikasi belum dibaca.</p>
 
             <?php if (empty($notifikasi_list)): ?>
                 <div class="text-center py-16">
@@ -110,7 +110,7 @@ $unread_count = $stmt_unread->fetchColumn();
         </div>
     </main>
 
-    <!-- Script untuk menandai dibaca (REQ-55) -->
+    <!-- Script untuk menandai dibaca  -->
     <script>
         // Tandai semua sebagai dibaca saat halaman dibuka
         document.querySelectorAll('div[id^="notif-"]').forEach(el => {
