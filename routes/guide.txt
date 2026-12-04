@@ -1,3 +1,0 @@
-Folder ini digunakan untuk mengatur jalur atau URL halaman aplikasi.
-
-File yang paling sering digunakan adalah web.php.
