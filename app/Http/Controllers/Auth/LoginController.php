@@ -12,7 +12,7 @@ class LoginController extends Controller
 {
     public function showLoginForm()
     {
-        // If already logged in, redirect to appropriate dashboard
+        
         if (Session::has('role')) {
             return $this->redirectToDashboard(Session::get('role'));
         }
@@ -30,7 +30,7 @@ class LoginController extends Controller
         $username = $request->input('username');
         $password = $request->input('password');
 
-        // 1. Check Admin
+        // 1. cek Admin
         $admin = DB::table('admin')->where('username', $username)->first();
         if ($admin && Hash::check($password, $admin->password_hash)) {
             Session::put([
@@ -43,7 +43,7 @@ class LoginController extends Controller
             return $this->redirectToDashboard('admin');
         }
 
-        // 2. Check Petugas
+        // 2. cek Petugas
         $petugas = DB::table('petugas')
             ->where('username', $username)
             ->where('status_aktif', 1)
@@ -60,7 +60,7 @@ class LoginController extends Controller
             return $this->redirectToDashboard('petugas');
         }
 
-        // 3. Check Masyarakat
+        // 3. cek Masyarakat
         $masyarakat = DB::table('masyarakat')->where('username', $username)->first();
         if ($masyarakat && Hash::check($password, $masyarakat->password_hash)) {
             Session::put([
