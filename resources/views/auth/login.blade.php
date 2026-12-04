@@ -33,15 +33,22 @@ unset($_SESSION['login_error']);
 
         <div class="p-6 sm:p-8">
             <!-- Notifikasi Error Login -->
-            <?php if (!empty($error)): ?>
+            @if ($errors->any())
                 <div class="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5">
                     <i class="fa-solid fa-circle-exclamation text-sm mt-0.5"></i>
-                    <span><?= htmlspecialchars($error) ?></span>
+                    <span>{{ $errors->first() }}</span>
                 </div>
-            <?php endif; ?>
+            @endif
+            @if (session('login_error'))
+                <div class="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5">
+                    <i class="fa-solid fa-circle-exclamation text-sm mt-0.5"></i>
+                    <span>{{ session('login_error') }}</span>
+                </div>
+            @endif
 
             <!-- Form Login -->
-            <form action="../../proses/proses-login.php" method="POST" class="space-y-4">
+            <form action="{{ route('login.post') }}" method="POST" class="space-y-4">
+                @csrf
                 <div>
                     <label for="username" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Username</label>
                     <div class="relative">
