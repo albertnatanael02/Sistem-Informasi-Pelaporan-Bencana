@@ -40,49 +40,66 @@ resources/views/
 
 **Penting:** Pengunjung umum dan Masyarakat menggunakan homepage yang sama. Tidak perlu membuat dua homepage berbeda. Tampilan homepage menyesuaikan status login pengguna.
 
-### B. Assets — CSS dan JavaScript
+### B. Assets — CSS, JavaScript, dan Images
+
 Lokasi: `public/assets/`
 
-Semua file CSS, JavaScript, gambar, dan aset pendukung tampilan disimpan di sini dan dikelompokkan berdasarkan role.
+Seluruh file CSS, JavaScript, dan gambar disimpan dalam folder `public/assets/` dengan struktur berikut:
 
 ```text
-public/assets/
-├── public/
-│   ├── css/
-│   ├── js/
-│   └── img/
-│
-├── admin/
-│   ├── css/
-│   ├── js/
-│   └── img/
-│
-├── petugas/
-│   ├── css/
-│   ├── js/
-│   └── img/
-│
-├── masyarakat/
-│   ├── css/
-│   ├── js/
-│   └── img/
-│
-└── auth/
+public/
+└── assets/
     ├── css/
+    │   ├── admin.css
+    │   ├── global.css
+    │   ├── masyarakat.css
+    │   └── petugas.css
+    │
+    ├── images/
+    │   └── ...
+    │
     └── js/
+        ├── admin.js
+        ├── main.js
+        ├── masyarakat.js
+        └── petugas.js
 ```
 
-Contoh pemanggilan CSS di file Blade:
+**Fungsi masing-masing file:**
 
+| File | Fungsi |
+|---|---|
+| `global.css` | CSS umum yang digunakan bersama oleh seluruh halaman |
+| `admin.css` | CSS khusus halaman Admin |
+| `masyarakat.css` | CSS khusus halaman Masyarakat |
+| `petugas.css` | CSS khusus halaman Petugas |
+| `main.js` | JavaScript umum untuk website |
+| `admin.js` | JavaScript khusus halaman Admin |
+| `masyarakat.js` | JavaScript khusus halaman Masyarakat |
+| `petugas.js` | JavaScript khusus halaman Petugas |
+| `images/` | Menyimpan gambar dan aset visual website |
+
+**Contoh pemanggilan file di Blade:**
+
+CSS:
 ```blade
-<link rel="stylesheet" href="{{ asset('assets/auth/css/login.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/css/global.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}">
 ```
 
-Contoh pemanggilan JavaScript:
-
+JavaScript:
 ```blade
-<script src="{{ asset('assets/auth/js/login.js') }}"></script>
+<script src="{{ asset('assets/js/main.js') }}"></script>
+<script src="{{ asset('assets/js/admin.js') }}"></script>
 ```
+
+**Ketentuan penggunaan:**
+- Gunakan `global.css` untuk desain umum yang dipakai bersama.
+- Gunakan CSS berdasarkan role untuk desain khusus halaman masing-masing.
+- Gunakan `main.js` untuk interaksi umum website.
+- Gunakan JavaScript berdasarkan role untuk interaksi khusus.
+- Simpan seluruh gambar di folder `images/`.
+- Tidak perlu membuat folder assets terpisah untuk setiap role.
 
 ### C. Routes — Pengaturan Alamat Halaman
 Lokasi: `routes/`
