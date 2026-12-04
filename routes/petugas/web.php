@@ -1,9 +1,8 @@
 <?php
 
+use App\Http\Controllers\Petugas\PetugasController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('petugas')->group(function() {
-    Route::get('/dashboard', function () {
-        return view('petugas.dashboard');
-    })->name('petugas.dashboard');
+Route::prefix('petugas')->group(function () {
+    Route::get('/dashboard', [PetugasController::class, 'dashboard'])->name('petugas.dashboard')->middleware('role:petugas');
 });
