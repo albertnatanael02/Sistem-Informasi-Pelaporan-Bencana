@@ -1,0 +1,10 @@
+Folder public digunakan untuk menyimpan file yang dapat diakses langsung oleh browser.
+
+Ketika kamu mengunduh template, biasanya terdapat folder seperti:
+- CSS
+- JavaScript
+- Images
+- Fonts
+- Plugins
+- Vendor
+Aset-aset tersebut bisa kamu tempatkan di dalam folder public.
