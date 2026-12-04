@@ -2,14 +2,16 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Petugas extends Model
+class Petugas extends Authenticatable
 {
     protected $table = 'petugas';
+
     protected $primaryKey = 'id_petugas';
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -20,6 +22,10 @@ class Petugas extends Model
         'status_aktif',
     ];
 
+    protected $hidden = [
+        'password_hash',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -27,33 +33,66 @@ class Petugas extends Model
         ];
     }
 
+    /**
+     * Memberitahu Laravel bahwa password disimpan
+     * pada kolom password_hash.
+     */
+    public function getAuthPassword(): string
+    {
+        return (string) $this->password_hash;
+    }
+
     public function desa(): BelongsTo
     {
-        return $this->belongsTo(DesaWilayah::class, 'id_desa', 'id_desa');
+        return $this->belongsTo(
+            DesaWilayah::class,
+            'id_desa',
+            'id_desa'
+        );
     }
 
     public function verifikasiLaporan(): HasMany
     {
-        return $this->hasMany(VerifikasiLaporan::class, 'id_petugas', 'id_petugas');
+        return $this->hasMany(
+            VerifikasiLaporan::class,
+            'id_petugas',
+            'id_petugas'
+        );
     }
 
     public function penanganan(): HasMany
     {
-        return $this->hasMany(Penanganan::class, 'id_petugas', 'id_petugas');
+        return $this->hasMany(
+            Penanganan::class,
+            'id_petugas',
+            'id_petugas'
+        );
     }
 
     public function riwayatStatusLaporan(): HasMany
     {
-        return $this->hasMany(RiwayatStatusLaporan::class, 'id_petugas', 'id_petugas');
+        return $this->hasMany(
+            RiwayatStatusLaporan::class,
+            'id_petugas',
+            'id_petugas'
+        );
     }
 
     public function pengumumanWilayah(): HasMany
     {
-        return $this->hasMany(PengumumanWilayah::class, 'id_petugas', 'id_petugas');
+        return $this->hasMany(
+            PengumumanWilayah::class,
+            'id_petugas',
+            'id_petugas'
+        );
     }
 
     public function notifikasi(): HasMany
     {
-        return $this->hasMany(Notifikasi::class, 'id_petugas', 'id_petugas');
+        return $this->hasMany(
+            Notifikasi::class,
+            'id_petugas',
+            'id_petugas'
+        );
     }
 }

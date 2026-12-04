@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 
-class Admin extends Model
+class Admin extends Authenticatable
 {
     protected $table = 'admin';
+
     protected $primaryKey = 'id_admin';
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -15,4 +17,17 @@ class Admin extends Model
         'username',
         'password_hash',
     ];
+
+    protected $hidden = [
+        'password_hash',
+    ];
+
+    /**
+     * Memberitahu Laravel bahwa password disimpan
+     * pada kolom password_hash.
+     */
+    public function getAuthPassword(): string
+    {
+        return (string) $this->password_hash;
+    }
 }
