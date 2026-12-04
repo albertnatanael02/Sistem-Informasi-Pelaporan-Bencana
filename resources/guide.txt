@@ -1,0 +1,1 @@
+folder resource adalah folder utama fokus untuk tampilan web, css, js 

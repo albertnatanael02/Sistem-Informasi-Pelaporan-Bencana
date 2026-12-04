@@ -1,0 +1,3 @@
+Folder ini merupakan tempat menyimpan file tampilan aplikasi Laravel yang menggunakan format Blade (.blade.php).
+
+Jika kamu mendapatkan template HTML, file HTML tersebut nantinya perlu disesuaikan menjadi file Blade.
