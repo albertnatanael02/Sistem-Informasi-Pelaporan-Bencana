@@ -12,13 +12,13 @@ use App\Models\Notifikasi;
 use App\Models\Sekolah;
 use App\Models\UpdateLaporan;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
 
 class MasyarakatController extends Controller
 {
     public function dashboard()
     {
-        $masyarakat = Auth::user();
+        $masyarakat = Masyarakat::find(Session::get('user_id'));
 
         $laporan = Laporan::where('id_masyarakat', $masyarakat->id_masyarakat)->get();
 
@@ -49,12 +49,12 @@ class MasyarakatController extends Controller
             ->limit(5)
             ->get();
 
-        return view('masyarakat.dashboard', compact('stats', 'laporan_list', 'notif_list'));
+        return view('masyarakat.dashboard', compact('masyarakat', 'stats', 'laporan_list', 'notif_list'));
     }
 
     public function laporan()
     {
-        $masyarakat = Auth::user();
+        $masyarakat = Masyarakat::find(Session::get('user_id'));
         $per_page = 10;
         $laporan_list = Laporan::where('id_masyarakat', $masyarakat->id_masyarakat)
             ->with(['jenisBencana', 'desaWilayah'])
@@ -66,7 +66,7 @@ class MasyarakatController extends Controller
 
     public function buatLaporan(Request $request)
     {
-        $masyarakat = Auth::user();
+        $masyarakat = Masyarakat::find(Session::get('user_id'));
 
         if ($request->isMethod('POST')) {
             $validated = $request->validate([
@@ -132,7 +132,7 @@ class MasyarakatController extends Controller
         $desaWilayah = DesaWilayah::all();
         $sekolah = Sekolah::all();
 
-        return view('masyarakat.buat-laporan', compact('jenisBencana', 'desaWilayah', 'sekolah'));
+        return view('masyarakat.buat-laporan', compact('masyarakat', 'jenisBencana', 'desaWilayah', 'sekolah'));
     }
 
     public function cekStatus(Request $request)
@@ -159,7 +159,7 @@ class MasyarakatController extends Controller
     public function detailLaporan(Request $request)
     {
         $id_laporan = $request->query('id');
-        $masyarakat = Auth::user();
+        $masyarakat = Masyarakat::find(Session::get('user_id'));
 
         $laporan = Laporan::with([
             'jenisBencana',
@@ -181,7 +181,7 @@ class MasyarakatController extends Controller
 
     public function notifikasi()
     {
-        $masyarakat = Auth::user();
+        $masyarakat = Masyarakat::find(Session::get('user_id'));
         $notif_list = Notifikasi::where('id_masyarakat', $masyarakat->id_masyarakat)
             ->with('laporan')
             ->orderBy('id_notifikasi', 'desc')
@@ -196,14 +196,14 @@ class MasyarakatController extends Controller
 
     public function profil()
     {
-        $masyarakat = Auth::user();
+        $masyarakat = Masyarakat::find(Session::get('user_id'));
 
         return view('masyarakat.profil', compact('masyarakat'));
     }
 
     public function updateProfil(Request $request)
     {
-        $masyarakat = Auth::user();
+        $masyarakat = Masyarakat::find(Session::get('user_id'));
 
         $validated = $request->validate([
             'nik' => 'required',
@@ -229,7 +229,7 @@ class MasyarakatController extends Controller
     public function tambahUpdate(Request $request)
     {
         $id_laporan = $request->query('id');
-        $masyarakat = Auth::user();
+        $masyarakat = Masyarakat::find(Session::get('user_id'));
 
         $laporan = Laporan::find($id_laporan);
 
