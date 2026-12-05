@@ -53,8 +53,6 @@ Route::get('/petugas/dashboard', [PetugasDashboardController::class, 'index'])
     ->name('petugas.dashboard');
 
 // Halaman Laporan Masyarakat
-Route::get('/laporan', function () {
-    return view('masyarakat.laporan.index');
-});
+require __DIR__ . '/masyarakat/laporan.php';
 
     
