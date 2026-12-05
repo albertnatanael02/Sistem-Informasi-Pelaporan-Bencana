@@ -52,4 +52,9 @@ Route::get('/petugas/dashboard', [PetugasDashboardController::class, 'index'])
     ->middleware('role:petugas')
     ->name('petugas.dashboard');
 
+// Halaman Laporan Masyarakat
+Route::get('/laporan', function () {
+    return view('masyarakat.laporan.index');
+});
+
     
