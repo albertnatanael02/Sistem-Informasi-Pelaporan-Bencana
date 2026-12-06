@@ -62,7 +62,7 @@
 
             <nav class="navbar__menu">
                 <a href="{{ route('home') }}" class="active">Beranda</a>
-                <a href="#pengumuman">Pengumuman</a>
+                <a href="{{ route('pengumuman.index') }}">Pengumuman</a>
                 <a href="{{ route('riwayat.index') }}">Riwayat Kasus</a>
             </nav>
 
