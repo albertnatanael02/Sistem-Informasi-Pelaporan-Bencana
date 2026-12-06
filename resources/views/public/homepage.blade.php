@@ -10,11 +10,49 @@
     <link rel="stylesheet" href="assets/css/homepage.css">
 </head>
 <body>
+        <!-- <h1>Sistem Informasi Pelaporan Bencana</h1>
+    <p>Selamat datang di Sistem Informasi Pelaporan Bencana.</p>
+
+    @if (session('success'))
+        <p>{{ session('success') }}</p>
+    @endif
+
+    @if (Auth::guard('masyarakat')->check())
+        <p>Anda login sebagai Masyarakat.</p>
+
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit">Logout</button>
+        </form>
+
+    @elseif (Auth::guard('admin')->check())
+        <p>Anda login sebagai Admin.</p>
+        <a href="{{ route('admin.dashboard') }}">Dashboard Admin</a>
+
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit">Logout</button>
+        </form>
+
+    @elseif (Auth::guard('petugas')->check())
+        <p>Anda login sebagai Petugas.</p>
+        <a href="{{ route('petugas.dashboard') }}">Dashboard Petugas</a>
+
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit">Logout</button>
+        </form>
+
+    @else
+        <a href="{{ route('login') }}">Login</a>
+        <br>
+        <a href="{{ route('register') }}">Registrasi Masyarakat</a>
+    @endif -->
 
     <!-- NAVBAR -->
     <header class="navbar">
         <div class="container navbar__inner">
-            <a href="/" class="brand">
+            <a href="{{ route('home') }}" class="brand">
                 <div class="brand__icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
                 <div>
                     <span class="brand__name">SIPB</span>
@@ -23,9 +61,9 @@
             </a>
 
             <nav class="navbar__menu">
-                <a href="/" class="active">Beranda</a>
+                <a href="{{ route('home') }}" class="active">Beranda</a>
                 <a href="#pengumuman">Pengumuman</a>
-                <a href="#laporan-terkini">Riwayat Kasus</a>
+                <a href="{{ route('riwayat.index') }}">Riwayat Kasus</a>
             </nav>
 
             <div class="navbar__actions">
@@ -130,7 +168,7 @@
                         <div>
                             <h2 class="card__title"><i class="fa-solid fa-list-check text-red-dark"></i> Laporan Terkini Terverifikasi</h2>
                         </div>
-                        <a href="#" class="link-more">
+                        <a href="{{ route('riwayat.index') }}" class="link-more">
                             Riwayat Kasus Lengkap <i class="fa-solid fa-arrow-right"></i>
                         </a>
                     </div>
