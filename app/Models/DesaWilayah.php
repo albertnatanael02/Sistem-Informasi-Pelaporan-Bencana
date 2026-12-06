@@ -21,7 +21,7 @@ class DesaWilayah extends Model
     {
         return $this->belongsTo(Kecamatan::class, 'id_kecamatan', 'id_kecamatan');
     }
-
+    
     public function petugas(): HasMany
     {
         return $this->hasMany(Petugas::class, 'id_desa', 'id_desa');

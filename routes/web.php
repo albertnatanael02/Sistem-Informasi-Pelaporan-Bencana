@@ -8,7 +8,12 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
-
+use App\Http\Controllers\Petugas\VerifikasiController;
+use App\Http\Controllers\Petugas\PenangananController;
+use App\Http\Controllers\Petugas\KoordinasiController;
+use App\Http\Controllers\Petugas\PengumumanController as PetugasPengumumanController;
+use App\Http\Controllers\Petugas\LaporanController;
+use App\Http\Controllers\Petugas\NotifikasiController;
 // Homepage publik.
 Route::get('/', [HomeController::class, 'index'])
     ->name('home');
@@ -52,4 +57,24 @@ Route::get('/petugas/dashboard', [PetugasDashboardController::class, 'index'])
     ->middleware('role:petugas')
     ->name('petugas.dashboard');
 
-    
+// Menu Petugas
+Route::middleware('role:petugas')->prefix('petugas')->name('petugas.')->group(function () {
+
+    Route::get('/verifikasi', [VerifikasiController::class, 'index'])
+        ->name('verifikasi');
+
+    Route::get('/penanganan', [PenangananController::class, 'index'])
+        ->name('penanganan');
+
+    Route::get('/koordinasi', [KoordinasiController::class, 'index'])
+        ->name('koordinasi');
+
+    Route::get('/pengumuman', [PetugasPengumumanController::class, 'index'])
+        ->name('pengumuman');
+
+    Route::get('/laporan', [LaporanController::class, 'index'])
+        ->name('laporan');
+
+    Route::get('/notifikasi', [NotifikasiController::class, 'index'])
+        ->name('notifikasi');
+});
