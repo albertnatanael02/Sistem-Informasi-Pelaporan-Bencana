@@ -173,16 +173,16 @@ button {
 }
 
 .btn--outline {
-    background: transparent;
+    background: linear-gradient(to right, var(--blue-500), var(--blue-700));
     border-color: var(--slate-300);
-    color: var(--slate-700);
+    color: var(--slate-100);
     font-weight: 600;
 }
 
 .btn--outline:hover {
-    background: var(--amber-500);
-    color: var(--slate-50);
-    border-color: var(--amber-500);
+    background: linear-gradient(to right, var(--blue-500), var(--blue-800));
+    color: var(--slate-200);
+    border-color: var(--blue-800);
 }
 
 .btn--glass {
