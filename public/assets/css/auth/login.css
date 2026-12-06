@@ -1,0 +1,194 @@
+:root {
+    --slate-50: #f8fafc;
+    --slate-100: #f1f5f9;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+    --slate-500: #64748b;
+    --slate-600: #475569;
+    --slate-700: #334155;
+    --slate-800: #1e293b;
+    --slate-900: #0f172a;
+
+    --red-100: #fee2e2;
+    --red-200: #fecaca;
+    --red-400: #f87171;
+    --red-500: #ef4444;
+    --red-600: #dc2626;
+    --red-700: #b91c1c;
+    --red-950: #450a0a;
+
+    --amber-50: #fffbeb;
+    --amber-100: #fef3c7;
+    --amber-200: #fde68a;
+    --amber-400: #fbbf24;
+    --amber-500: #f59e0b;
+    --amber-600: #d97706;
+    --amber-700: #b45309;
+    --amber-800: #92400e;
+    --amber-950: #451a03;
+
+    --emerald-100: #d1fae5;
+    --emerald-400: #34d399;
+    --emerald-800: #065f46;
+
+    --sky-400: #38bdf8;
+    --blue-100: #dbeafe;
+    --blue-500: #3b82f6;
+    --blue-700: #1d4ed8;
+    --blue-700: #1d4ed8;
+    --blue-800: #1e40af;
+    --blue-900: #1e3a8a;
+    --blue-1000: #172554;
+
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, var(--slate-200) 0%, var(--red-400) 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.login-container {
+    /* background: rgba(255, 255, 255, 0.95); */
+    background: var(--red-200);
+    backdrop-filter: blur(10px);
+    padding: 3rem;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    width: 100%;
+    max-width: 420px;
+    border: 1px solid var(--red-100);
+}
+
+.login-container h1 {
+    color: var(--slate-900);
+    font-size: 2rem;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 2.5rem;
+    letter-spacing: -0.025em;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.login-container label {
+    display: block;
+    color: var(--slate-700);
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 0.625rem;
+}
+
+.login-container input {
+    width: 100%;
+    padding: 0.875rem 1.125rem;
+    border: 1.5px solid var(--slate-200);
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    color: var(--slate-900);
+    background-color: white;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.login-container input:focus {
+    outline: none;
+    border-color: var(--blue-500);
+    box-shadow: 0 0 0 4px var(--blue-100);
+    transform: translateY(-1px);
+}
+
+.login-container input::placeholder {
+    color: var(--slate-400);
+}
+
+.login-container button {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(to right, var(--blue-500), var(--blue-700));
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.3);
+}
+
+.login-container button:hover {
+    background: linear-gradient(to right, var(--blue-500), var(--blue-800));
+    transform: translateY(-1px);
+    box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.4);
+    background-color: var(--blue-800);
+}
+
+.login-container button:active {
+    transform: translateY(0);
+}
+
+.login-container .alert {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    margin-bottom: 1rem;
+}
+
+.login-container .alert-success {
+    background-color: var(--emerald-100);
+    color: var(--emerald-800);
+}
+
+.login-container .alert-error {
+    background-color: var(--red-100);
+    color: var(--red-700);
+}
+
+.login-container .register-link {
+    text-align: center;
+    margin-top: 1.5rem;
+    color: var(--slate-600);
+    font-size: 0.875rem;
+}
+
+.login-container .register-link a {
+    color: var(--blue-500);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.login-container .register-link a:hover {
+    text-decoration: underline;
+}
+
+.login-container .home-link {
+    display: block;
+    text-align: center;
+    margin-top: 1rem;
+    color: var(--slate-500);
+    font-size: 0.875rem;
+    text-decoration: none;
+}
+
+.login-container .home-link:hover {
+    color: var(--blue-700);
+}

@@ -129,7 +129,6 @@
                     <div class="report-header">
                         <div>
                             <h2 class="card__title"><i class="fa-solid fa-list-check text-red-dark"></i> Laporan Terkini Terverifikasi</h2>
-                            <p class="card__subtitle">Identitas pelapor (NIK &amp; Nama) disembunyikan demi perlindungan privasi.</p>
                         </div>
                         <a href="#" class="link-more">
                             Riwayat Kasus Lengkap <i class="fa-solid fa-arrow-right"></i>
