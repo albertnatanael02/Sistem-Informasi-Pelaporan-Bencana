@@ -10,44 +10,6 @@
     <link rel="stylesheet" href="assets/css/homepage.css">
 </head>
 <body>
-        <!-- <h1>Sistem Informasi Pelaporan Bencana</h1>
-    <p>Selamat datang di Sistem Informasi Pelaporan Bencana.</p>
-
-    @if (session('success'))
-        <p>{{ session('success') }}</p>
-    @endif
-
-    @if (Auth::guard('masyarakat')->check())
-        <p>Anda login sebagai Masyarakat.</p>
-
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit">Logout</button>
-        </form>
-
-    @elseif (Auth::guard('admin')->check())
-        <p>Anda login sebagai Admin.</p>
-        <a href="{{ route('admin.dashboard') }}">Dashboard Admin</a>
-
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit">Logout</button>
-        </form>
-
-    @elseif (Auth::guard('petugas')->check())
-        <p>Anda login sebagai Petugas.</p>
-        <a href="{{ route('petugas.dashboard') }}">Dashboard Petugas</a>
-
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit">Logout</button>
-        </form>
-
-    @else
-        <a href="{{ route('login') }}">Login</a>
-        <br>
-        <a href="{{ route('register') }}">Registrasi Masyarakat</a>
-    @endif -->
 
     <!-- NAVBAR -->
     <header class="navbar">
@@ -70,10 +32,37 @@
                 <a href="#" class="btn btn--danger btn--sm">
                     <i class="fa-solid fa-bullhorn"></i> Lapor Bencana
                 </a>
-                <a href="/login" class="btn btn--outline btn--sm">
-                    <i class="fa-solid fa-right-to-bracket"></i>
-                    Login
-                </a>
+
+                @if (Auth::guard('masyarakat')->check())
+                    <!-- Aktif jika Masyarakat berhasil Login -->
+                    <div class="dropdown">
+                        <!-- Mengganti Login menjadi button dengan Username pengguna  -->
+                        <button class="btn btn--outline btn--sm dropdown-toggle" onclick="toggleDropdown()">
+                            <i class="fa-solid fa-user"></i> {{ Auth::guard('masyarakat')->user()->nama_masyarakat ?? Auth::guard('masyarakat')->user()->username }} <i class="fa-solid fa-chevron-down" style="margin-left: 0.25rem;"></i>
+                        </button>
+                        <div class="dropdown-menu" id="accountDropdown">
+                            <a href="#" class="dropdown-item">
+                                <i class="fa-solid fa-user"></i> Profil
+                            </a>
+                            <a href="#" class="dropdown-item">
+                                <i class="fa-solid fa-gear"></i> Pengaturan
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <form action="{{ route('logout') }}" method="POST" style="display: inline;">
+                                @csrf
+                                <button type="submit" class="dropdown-item logout-btn">
+                                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @else
+                    <!-- Di non aktifkan jika berhasil login -->
+                    <a href="{{ route('login') }}" class="btn btn--outline btn--sm">
+                        <i class="fa-solid fa-right-to-bracket"></i> Login
+                    </a>
+                @endif
+            </div>
             </div>
         </div>
     </header>
@@ -227,5 +216,19 @@
     </footer>
 
     <script src="assets/js/homepage.js"></script>
+    <script>
+        function toggleDropdown() {
+            const menu = document.getElementById('accountDropdown');
+            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+        }
+        window.onclick = function(event) {
+            if (!event.target.matches('.dropdown-toggle') && !event.target.matches('.dropdown-toggle *')) {
+                const menu = document.getElementById('accountDropdown');
+                if (menu && menu.style.display === 'block') {
+                    menu.style.display = 'none';
+                }
+            }
+        }
+    </script>
 </body>
 </html>
