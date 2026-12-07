@@ -200,7 +200,7 @@ button {
     background: var(--slate-800);
     color: #fff;
     font-weight: 600;
-    padding: 0.5rem 1rem;
+    padding: 0.35rem 1rem;
 }
 
 .btn--dark:hover {
@@ -848,7 +848,7 @@ button {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.5rem 1rem;
+    padding: 0.35rem 1rem;
     border: 1px solid var(--slate-200);
     border-radius: var(--radius-sm);
     background: white;
@@ -875,20 +875,36 @@ button {
     box-shadow: var(--shadow-md);
     z-index: 100;
     display: none;
-    padding: 0.5rem 0;
+    padding: 0.25rem 0;
 }
 
-.dropdown-menu a {
-    display: block;
-    padding: 0.5rem 1rem;
+.dropdown-menu .dropdown-item,
+.dropdown-menu a,
+.dropdown-menu button.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.35rem 1rem;
     font-size: 0.875rem;
     color: var(--slate-700);
     text-decoration: none;
+    background: none;
+    border: none;
+    text-align: left;
+    cursor: pointer;
 }
 
-.dropdown-menu a:hover {
+.dropdown-menu .dropdown-item:hover,
+.dropdown-menu a:hover,
+.dropdown-menu button.dropdown-item:hover {
     background: var(--slate-100);
     color: var(--slate-900);
+}
+
+.dropdown-menu i {
+    width: 1rem;
+    text-align: center;
 }
 
 .dropdown-divider {
