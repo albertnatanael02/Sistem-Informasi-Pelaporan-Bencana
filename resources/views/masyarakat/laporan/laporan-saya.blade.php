@@ -28,9 +28,37 @@
             </nav>
 
             <div class="navbar__actions">
-                <a href="#" class="btn btn--outline btn--sm">
-                    <i class="fa-solid fa-user"></i> Akun
-                </a>
+                @if (Auth::guard('masyarakat')->check())
+                    <!-- Aktif jika Masyarakat berhasil Login -->
+                    <div class="dropdown">
+                        <!-- Mengganti Login menjadi button dengan Username pengguna  -->
+                        <button class="btn btn--outline btn--sm dropdown-toggle" onclick="toggleDropdown(event)">
+                            <i class="fa-solid fa-user"></i> {{ Auth::guard('masyarakat')->user()->nama_masyarakat ?? Auth::guard('masyarakat')->user()->username }} <i class="fa-solid fa-chevron-down" style="margin-left: 0.25rem;"></i>
+                        </button>
+                        <div class="dropdown-menu" id="accountDropdown">
+                            <a href="#" class="dropdown-item">
+                                <i class="fa-solid fa-user"></i> Profil
+                            </a>
+                            <a href="{{ route('laporan.saya') }}" class="dropdown-item">
+                                <i>Laporan Saya</i>
+                            </a>
+                            <a href="{{ route('notifikasi.index') }}" class="dropdown-item notifikasi">
+                                <i>Notifikasi</i>
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <form action="{{ route('logout') }}" method="POST" style="display: inline;">
+                                @csrf
+                                <button type="submit" class="dropdown-item logout-btn">
+                                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn--outline btn--sm">
+                        <i class="fa-solid fa-right-to-bracket"></i> Login
+                    </a>
+                @endif
             </div>
         </div>
     </header>
@@ -71,5 +99,6 @@
 
     <!-- Script JS -->
     <script src="{{ asset('assets/js/masyarakat/laporan-saya.js') }}"></script>
+   
 </body>
 </html>

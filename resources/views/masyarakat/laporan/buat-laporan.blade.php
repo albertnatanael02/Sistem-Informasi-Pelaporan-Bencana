@@ -28,9 +28,37 @@
             </nav>
 
             <div class="navbar__actions">
-                <a href="#" class="btn btn--outline btn--sm">
-                    <i class="fa-solid fa-user"></i> test123
-                </a>
+                @if (Auth::guard('masyarakat')->check())
+                    <!-- Aktif jika Masyarakat berhasil Login -->
+                    <div class="dropdown">
+                        <!-- Mengganti Login menjadi button dengan Username pengguna  -->
+                        <button class="btn btn--outline btn--sm dropdown-toggle" onclick="toggleDropdown(event)">
+                            <i class="fa-solid fa-user"></i> {{ Auth::guard('masyarakat')->user()->nama_masyarakat ?? Auth::guard('masyarakat')->user()->username }} <i class="fa-solid fa-chevron-down" style="margin-left: 0.25rem;"></i>
+                        </button>
+                        <div class="dropdown-menu" id="accountDropdown">
+                            <a href="#" class="dropdown-item">
+                                <i class="fa-solid fa-user"></i> Profil
+                            </a>
+                            <a href="{{ route('laporan.saya') }}" class="dropdown-item laporan-saya">
+                                <i>Laporan Saya</i>
+                            </a>
+                            <a href="{{ route('notifikasi.index') }}" class="dropdown-item notifikasi">
+                                <i>Notifikasi</i>
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <form action="{{ route('logout') }}" method="POST" style="display: inline;">
+                                @csrf
+                                <button type="submit" class="dropdown-item logout-btn">
+                                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn--outline btn--sm">
+                        <i class="fa-solid fa-right-to-bracket"></i> Login
+                    </a>
+                @endif
             </div>
         </div>
     </header>
@@ -43,19 +71,19 @@
                 <p class="form-card__subtitle">Laporkan kejadian bencana atau darurat secara akurat. Tanpa wajib akun.</p>
             </div>
 
-            <form id="form-laporan" action="#" method="POST" enctype="multipart/form-data">
+            <form id="form-laporan" action="{{ route('laporan.submit') }}" method="POST" enctype="multipart/form-data">
               
                 @csrf
 
                 <!-- Identitas Pelapor -->
                 <div class="form-group">
                     <label class="form-label" for="nama">Nama Lengkap Pelapor</label>
-                    <input type="text" id="nama" name="nama" class="form-control" placeholder="Masukkan nama lengkap Anda..." required>
+                    <input type="text" id="nama" name="nama" class="form-control" placeholder="Masukkan nama lengkap Anda..." value="{{ Auth::guard('masyarakat')->user()->nama_masyarakat ?? '' }}" required>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label" for="nik">Nomor Induk Kependudukan (NIK)</label>
-                    <input type="text" id="nik" name="nik" class="form-control" placeholder="Masukkan 16 digit NIK Anda..." maxlength="16" required>
+                    <input type="text" id="nik" name="nik" class="form-control" placeholder="Masukkan 16 digit NIK Anda..." maxlength="16" value="{{ Auth::guard('masyarakat')->user()->nik ?? '' }}" required>
                     <span id="nik-error" class="error-text"></span>
                 </div>
 
@@ -123,5 +151,6 @@
 
     <!-- Script JS -->
     <script src="{{ asset('assets/js/masyarakat/buat-laporan.js') }}"></script>
+    <script src="{{ asset('assets/js/main.js') }}"></script>
 </body>
 </html>
