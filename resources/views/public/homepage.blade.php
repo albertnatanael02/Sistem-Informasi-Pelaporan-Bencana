@@ -128,28 +128,26 @@
                     </div>
 
                     <div class="alert-list">
-                        <div class="alert-item">
-                            <div class="alert-item__meta">
-                                <span class="tag tag--red">Keracunan MBG</span>
-                                <span class="muted">18 Nov 2026 • 01:30 WIB</span>
+                        @forelse ($pengumuman as $item)
+                            <div class="alert-item">
+                                <div class="alert-item__meta">
+                                    <span class="tag {{ $item['tag'] }}">{{ $item['tagText'] }}</span>
+                                    <span class="muted">{{ $item['waktu'] }}</span>
+                                </div>
+                                <h3>{{ $item['judul'] }}</h3>
+                                <p>{{ $item['deskripsi'] }}</p>
+                                <div class="alert-item__loc">
+                                    <i class="fa-solid fa-location-dot {{ $item['tag'] === 'tag--blue' ? 'text-blue' : 'text-red-dark' }}"></i> {{ $item['lokasi'] }}
+                                </div>
                             </div>
-                            <h3>Penanganan Darurat Siswa SDN Lengkong 01</h3>
-                            <p>Tim medis Puskesmas Bojongsoang dan BPBD telah berada di lokasi. Distribusi paket MBG batch pagi dihentikan sementara untuk uji sampel.</p>
-                            <div class="alert-item__loc"><i class="fa-solid fa-location-dot text-red-dark"></i> Desa Lengkong, Kec. Bojongsoang</div>
-                        </div>
-
-                        <div class="alert-item">
-                            <div class="alert-item__meta">
-                                <span class="tag tag--blue">Banjir</span>
-                                <span class="muted">17 Nov 2026 • 19:15 WIB</span>
-                            </div>
-                            <h3>Siaga Luapan Sungai Citarum (Dayeuhkolot)</h3>
-                            <p>Masyarakat di sekitar Desa Citeureup diimbau mengamankan dokumen penting dan kendaraan ke titik evakuasi Balai Desa.</p>
-                            <div class="alert-item__loc"><i class="fa-solid fa-location-dot text-blue"></i> Desa Citeureup, Kec. Dayeuhkolot</div>
-                        </div>
+                        @empty
+                            <p class="muted" style="text-align: center; padding: 1.5rem 0;">
+                                Belum ada pengumuman. Pengumuman muncul dari laporan yang sudah disetujui dan sedang ditangani.
+                            </p>
+                        @endforelse
                     </div>
 
-                    <a href="#" class="btn btn--amber btn--block btn--xs">Lihat Semua Pengumuman</a>
+                    <a href="{{ route('pengumuman.index') }}" class="btn btn--amber btn--block btn--xs">Lihat Semua Pengumuman</a>
                 </div>
             </aside>
 

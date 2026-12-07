@@ -63,8 +63,23 @@
         </div>
     </header>
 
-    <!-- FORM BUAT LAPORAN -->
-    <section class="buat-laporan-section container">
+@if(session('success'))
+        <div style="background: #dcfce7; color: #15803d; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.75rem;">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>{{ session('success') }}</span>
+        </div>
+    @endif
+
+    @if($errors->any())
+        <div style="background: #fee2e2; color: #dc2626; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+            <ul style="margin: 0; padding-left: 1.5rem;">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
         <div class="form-card">
             <div class="form-card__header">
                 <h1 class="form-card__title"><i class="fa-solid fa-pen-to-square text-red-dark"></i> Buat Laporan Darurat</h1>
@@ -92,12 +107,14 @@
                     <label class="form-label" for="jenis_bencana">Jenis Bencana / Kejadian</label>
                     <select id="jenis_bencana" name="jenis_bencana" class="form-control" required>
                         <option value="">-- Pilih Jenis Bencana --</option>
-                        <option value="banjir">Banjir</option>
-                        <option value="longsor">Tanah Longsor</option>
-                        <option value="kebakaran">Kebakaran (Pemukiman / Hutan)</option>
-                        <option value="pohon-tumbang">Pohon Tumbang</option>
-                        <option value="keracunan-mbg">Keracunan Makan Bergizi Gratis (MBG)</option>
-                        <option value="lainnya">Kejadian Darurat Lainnya</option>
+                        <option value="Banjir">Banjir</option>
+                        <option value="Tanah Longsor">Tanah Longsor</option>
+                        <option value="Gempa Bumi">Gempa Bumi</option>
+                        <option value="Angin Puting Beliung">Angin Puting Beliung</option>
+                        <option value="Keracunan MBG">Keracunan Makan Bergizi Gratis (MBG)</option>
+                        <option value="Kebakaran">Kebakaran</option>
+                        <option value="Wabah Penyakit">Wabah Penyakit</option>
+                        <option value="Konflik Sosial">Konflik Sosial</option>
                     </select>
                 </div>
 
@@ -106,10 +123,10 @@
                     <label class="form-label" for="sekolah">Sekolah Terkait (Kasus MBG)</label>
                     <select id="sekolah" name="sekolah_id" class="form-control">
                         <option value="">-- Pilih Sekolah --</option>
-                        <option value="sdn-lengkong-01">SDN Lengkong 01 - Kec. Bojongsoang</option>
-                        <option value="smpn-1-dayeuhkolot">SMPN 1 Dayeuhkolot - Kab. Bandung</option>
-                        <option value="sdn-cisalak-01">SDN Cisalak 01 - Cimahi</option>
-                        <option value="smpn-5-bandung">SMPN 5 Kota Bandung</option>
+                        <option value="1">SDN Lengkong 01 - Kec. Bojongsoang</option>
+                        <option value="2">SMPN 1 Dayeuhkolot - Kab. Bandung</option>
+                        <option value="3">SDN Cisalak 01 - Cimahi</option>
+                        <option value="4">SMPN 5 Kota Bandung</option>
                     </select>
                 </div>
 

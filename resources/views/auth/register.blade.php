@@ -46,6 +46,16 @@
         </div>
 
         <div class="form-group">
+            <label>Nomor HP</label>
+            <input
+                type="text"
+                name="no_hp"
+                value="{{ old('no_hp') }}"
+                placeholder="Contoh: 081234567890"
+            >
+        </div>
+
+        <div class="form-group">
             <label>Username</label>
             <input
                 type="text"

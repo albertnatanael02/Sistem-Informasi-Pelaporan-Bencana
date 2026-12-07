@@ -84,7 +84,30 @@
                     </tr>
                 </thead>
                 <tbody id="table-laporan-saya">
-                    <!-- Data akan diisi oleh JavaScript -->
+                    @if($laporans->isEmpty())
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--slate-500); padding: 2rem;">
+                                Laporan kamu belum ada.
+                            </td>
+                        </tr>
+                    @else
+                        @foreach($laporans as $index => $laporan)
+                            <tr>
+                                <td class="cell-no">{{ $index + 1 }}</td>
+                                <td class="cell-type">{{ $laporan->jenisBencana->nama_bencana ?? 'Tidak Diketahui' }}</td>
+                                <td class="cell-loc">
+                                    <a href="#" class="map-link-item" title="Buka di Google Maps">
+                                        <i class="fa-solid fa-map-location-dot text-sky" style="margin-right: 4px;"></i>
+                                        <strong>{{ $laporan->alamat_lokasi }}</strong>
+                                    </a>
+                                    <div style="font-size: 0.75rem; color: var(--slate-600); margin-top: 0.125rem;">{{ $laporan->desa->nama_desa ?? 'Lokasi Tidak Terdata' }}</div>
+                                </td>
+                                <td class="cell-status">
+                                    <span class="badge {{ $laporan->status_verifikasi === 'Selesai' ? 'badge--success' : 'badge--warning' }} {{ $laporan->status_verifikasi === 'Ditolak' ? 'badge--danger' : '' }}">{{ $laporan->status_verifikasi }}</span>
+                                </td>
+                            </tr>
+                        @endforeach
+                    @endif
                 </tbody>
             </table>
         </div>
@@ -98,7 +121,7 @@
     </section>
 
     <!-- Script JS -->
-    <script src="{{ asset('assets/js/masyarakat/laporan-saya.js') }}"></script>
-   
+    {{-- Data laporan ditampilkan dari server via Blade --}}
+    <script src="{{ asset('assets/js/main.js') }}"></script>
 </body>
 </html>
