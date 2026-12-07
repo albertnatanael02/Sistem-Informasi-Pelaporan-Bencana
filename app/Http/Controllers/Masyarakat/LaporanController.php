@@ -56,6 +56,35 @@ class LaporanController extends Controller
      */
     public function submitLaporan(Request $request)
     {
+        // Cari jenis bencana dari nama input untuk mendapatkan id_jenis_bencana
+        $jenisBencanaInput = $request->input('jenis_bencana');
+        $mappingBencana = [
+            'Keracunan Makan Bergizi Gratis (MBG)' => 'Keracunan MBG',
+            'keracunan-mbg' => 'Keracunan MBG',
+            'Banjir' => 'Banjir',
+            'Tanah Longsor' => 'Tanah Longsor',
+            'Gempa Bumi' => 'Gempa Bumi',
+            'Angin Puting Beliung' => 'Angin Puting Beliung',
+            'Kebakaran' => 'Kebakaran',
+            'Wabah Penyakit' => 'Wabah Penyakit',
+            'Konflik Sosial' => 'Konflik Sosial',
+        ];
+        $namaBencanaDb = $mappingBencana[$jenisBencanaInput] ?? $jenisBencanaInput;
+        $jenisBencanaModel = JenisBencana::where('nama_bencana', $namaBencanaDb)
+            ->orWhereRaw('LOWER(nama_bencana) = ?', [strtolower($jenisBencanaInput)])
+            ->first();
+
+        if ($jenisBencanaModel && $request->filled('desa_id')) {
+            $laporanLama = Laporan::where('id_jenis_bencana', $jenisBencanaModel->id_jenis_bencana)
+                ->where('id_desa', $request->input('desa_id'))
+                ->whereIn('status_verifikasi', ['Menunggu Verifikasi', 'Terverifikasi'])
+                ->first();
+
+            if ($laporanLama) {
+                return back()->withErrors(['duplikat' => 'Laporan bencana serupa sudah ada dan sedang ditangani oleh petugas.'])->withInput();
+            }
+        }
+
         // Validasi input server-side
         $validator = Validator::make($request->all(), [
             'nama' => 'required|string|max:255',
