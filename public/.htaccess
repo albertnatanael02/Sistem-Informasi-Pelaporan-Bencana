@@ -22,4 +22,14 @@
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
+
+    # Increase upload limits
+    <IfModule mod_php7.c>
+        php_value upload_max_filesize 10M
+        php_value post_max_size 12M
+    </IfModule>
+    <IfModule mod_php.c>
+        php_value upload_max_filesize 10M
+        php_value post_max_size 12M
+    </IfModule>
 </IfModule>

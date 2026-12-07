@@ -3,20 +3,7 @@
 
     const POSTS_PER_PAGE = 5;
 
-    let allIncidents = [
-        { id: 1, waktu: '18 Nov 2026<br>01:10 WIB', jenis: 'Keracunan MBG', lokasi: 'SDN Lengkong 01, Desa Lengkong, Bojongsoang', status: 'Sedang Ditangani' },
-        { id: 2, waktu: '17 Nov 2026<br>18:45 WIB', jenis: 'Banjir', lokasi: 'Desa Citeureup, Kec. Dayeuhkolot, Kab. Bandung', status: 'Sedang Ditangani' },
-        { id: 3, waktu: '16 Nov 2026<br>14:20 WIB', jenis: 'Pohon Tumbang', lokasi: 'Kelurahan Dago, Kec. Coblong, Kota Bandung', status: 'Selesai' },
-        { id: 4, waktu: '15 Nov 2026<br>22:30 WIB', jenis: 'Banjir', lokasi: 'Desa Cikijing, Kec. Cipatat, Kab. Bogor', status: 'Sedang Ditangani' },
-        { id: 5, waktu: '15 Nov 2026<br>10:15 WIB', jenis: 'Kebakaran Hutan', lokasi: 'Area Rawa Mangu, Kec. Pancoran', status: 'Selesai' },
-        { id: 6, waktu: '14 Nov 2026<br>16:20 WIB', jenis: 'Keracunan MBG', lokasi: 'SDN Cisalak 01, Desa Cisalak', status: 'Sedang Ditangani' },
-        { id: 7, waktu: '14 Nov 2026<br>09:45 WIB', jenis: 'Longsor', lokasi: 'Jalan Raya Cicaleng, Kec. Tangerang', status: 'Selesai' },
-        { id: 8, waktu: '13 Nov 2026<br>19:00 WIB', jenis: 'Banjir', lokasi: 'Desa Mekar Jaya, Kec. Bojongloa', status: 'Sedang Ditangani' },
-        { id: 9, waktu: '13 Nov 2026<br>08:30 WIB', jenis: 'Kebakaran', lokasi: 'Ruko Seruni, Kec. Grogol petudan', status: 'Selesai' },
-        { id: 10, waktu: '12 Nov 2026<br>21:45 WIB', jenis: 'Keracunan MBG', lokasi: 'SMPN 1 Cimanggu, Depok', status: 'Sedang Ditangani' },
-        { id: 11, waktu: '12 Nov 2026<br>14:10 WIB', jenis: 'Pohon Tumbang', lokasi: 'Jalan Cibodas, Kec. Coblong', status: 'Selesai' },
-        { id: 12, waktu: '11 Nov 2026<br>11:25 WIB', jenis: 'Banjir', lokasi: 'Desa Sindang Barang, Kec. Cipatat', status: 'Sedang Ditangani' }
-    ];
+    const allIncidents = Array.isArray(window.laporanTerkini) ? window.laporanTerkini : [];
 
     let filteredIncidents = [...allIncidents];
     let currentPage = 1;
@@ -27,6 +14,12 @@
     const paginationContainer = document.getElementById('pagination');
 
     function renderTable(data) {
+        if (data.length === 0) {
+            reportTableBody.innerHTML = `<tr><td colspan="4" style="text-align: center; padding: 2rem; color: var(--slate-500);">Belum ada laporan yang sedang ditangani atau selesai.</td></tr>`;
+            paginationContainer.innerHTML = '';
+            return;
+        }
+
         reportTableBody.innerHTML = data.map(item => {
             const parts = item.lokasi.split(',');
             const nama = parts[0].trim();

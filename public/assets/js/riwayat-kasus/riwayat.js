@@ -3,26 +3,7 @@
 
     const POSTS_PER_PAGE = 15;
 
-    let allIncidents = [
-        { id: 1, waktu: '18 Nov 2026<br>01:10 WIB', jenis: 'Keracunan MBG', lokasi: 'SDN Lengkong 01, Desa Lengkong, Bojongsoang', status: 'Sedang Ditangani' },
-        { id: 2, waktu: '17 Nov 2026<br>18:45 WIB', jenis: 'Banjir', lokasi: 'Desa Citeureup, Kec. Dayeuhkolot, Kab. Bandung', status: 'Sedang Ditangani' },
-        { id: 3, waktu: '16 Nov 2026<br>14:20 WIB', jenis: 'Pohon Tumbang', lokasi: 'Kelurahan Dago, Kec. Coblong, Kota Bandung', status: 'Selesai' },
-        { id: 4, waktu: '15 Nov 2026<br>22:30 WIB', jenis: 'Banjir', lokasi: 'Desa Cikijing, Kec. Cipatat, Kab. Bogor', status: 'Sedang Ditangani' },
-        { id: 5, waktu: '15 Nov 2026<br>10:15 WIB', jenis: 'Kebakaran Hutan', lokasi: 'Area Rawa Mangu, Kec. Pancoran', status: 'Selesai' },
-        { id: 6, waktu: '14 Nov 2026<br>16:20 WIB', jenis: 'Keracunan MBG', lokasi: 'SDN Cisalak 01, Desa Cisalak', status: 'Sedang Ditangani' },
-        { id: 7, waktu: '14 Nov 2026<br>09:45 WIB', jenis: 'Longsor', lokasi: 'Jalan Raya Cicaleng, Kec. Tangerang', status: 'Selesai' },
-        { id: 8, waktu: '13 Nov 2026<br>19:00 WIB', jenis: 'Banjir', lokasi: 'Desa Mekar Jaya, Kec. Bojongloa', status: 'Sedang Ditangani' },
-        { id: 9, waktu: '13 Nov 2026<br>08:30 WIB', jenis: 'Kebakaran', lokasi: 'Ruko Seruni, Kec. Grogol', status: 'Selesai' },
-        { id: 10, waktu: '12 Nov 2026<br>21:45 WIB', jenis: 'Keracunan MBG', lokasi: 'SMPN 1 Cimanggu, Depok', status: 'Sedang Ditangani' },
-        { id: 11, waktu: '12 Nov 2026<br>14:10 WIB', jenis: 'Pohon Tumbang', lokasi: 'Jalan Cibodas, Kec. Coblong', status: 'Selesai' },
-        { id: 12, waktu: '11 Nov 2026<br>11:25 WIB', jenis: 'Banjir', lokasi: 'Desa Sindang Barang, Kec. Cipatat', status: 'Sedang Ditangani' },
-        { id: 13, waktu: '10 Nov 2026<br>16:00 WIB', jenis: 'Longsor', lokasi: 'Desa Cimenyan, Kab. Bandung', status: 'Selesai' },
-        { id: 14, waktu: '09 Nov 2026<br>09:10 WIB', jenis: 'Kebakaran', lokasi: 'Pasar Baru, Kota Bandung', status: 'Selesai' },
-        { id: 15, waktu: '08 Nov 2026<br>13:30 WIB', jenis: 'Banjir', lokasi: 'Baleendah, Kab. Bandung', status: 'Sedang Ditangani' },
-        { id: 16, waktu: '07 Nov 2026<br>07:00 WIB', jenis: 'Pohon Tumbang', lokasi: 'Jl. Ir. H. Juanda, Bandung', status: 'Selesai' },
-        { id: 17, waktu: '06 Nov 2026<br>15:20 WIB', jenis: 'Keracunan MBG', lokasi: 'SDN Sukajadi 3, Bandung', status: 'Selesai' },
-        { id: 18, waktu: '05 Nov 2026<br>11:15 WIB', jenis: 'Banjir', lokasi: 'Dayeuhkolot, Bandung', status: 'Selesai' }
-    ];
+    const allIncidents = Array.isArray(window.riwayatData) ? window.riwayatData : [];
 
     let filteredIncidents = [...allIncidents];
     let currentPage = 1;

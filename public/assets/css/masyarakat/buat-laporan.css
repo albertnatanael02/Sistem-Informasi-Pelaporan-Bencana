@@ -363,3 +363,27 @@ textarea.form-control {
 .logout-btn:hover {
     background: var(--red-100);
 }
+
+/* ---------- Notifikasi Laporan Berhasil ---------- */
+.laporan-berhasil {
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.laporan-berhasil.is-visible {
+    display: flex;
+}
+
+.laporan-berhasil.is-loading {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-color: #bfdbfe;
+}
