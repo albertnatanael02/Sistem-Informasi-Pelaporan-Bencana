@@ -4,6 +4,14 @@ namespace App\Http\Controllers\Masyarakat;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use App\Models\Laporan;
+use App\Models\Masyarakat;
+use App\Models\JenisBencana;
+use App\Models\FotoLaporan;
+use App\Models\DesaWilayah;
+use App\Models\Sekolah;
+use Carbon\Carbon;
 
 class LaporanController extends Controller
 {
@@ -37,17 +45,89 @@ class LaporanController extends Controller
             'sekolah_id.required_if' => 'Sekolah wajib dipilih khusus untuk kasus Keracunan MBG.',
         ]);
 
-        // Proses unggah foto bukti jika ada
+        // Proses unggah foto bukti
+        $fotoPath = null;
         if ($request->hasFile('foto_bukti')) {
             $file = $request->file('foto_bukti');
             $filename = time() . '_' . $file->getClientOriginalName();
             $file->move(public_path('uploads/laporan'), $filename);
-            $validatedData['foto_bukti'] = 'uploads/laporan/' . $filename;
+            $fotoPath = 'uploads/laporan/' . $filename;
         }
 
-        // TODO: Simpan ke database (Model Laporan)
-        // Laporan::create($validatedData);
+        // Ambil data masyarakat yang sedang login
+        $masyarakat = Auth::guard('masyarakat')->user();
+        
+        // Update nama/nik jika diperlukan atau pastikan ter-record
+        if ($masyarakat) {
+            $masyarakat->update([
+                'nama_masyarakat' => $validatedData['nama'],
+                'nik' => $validatedData['nik'],
+            ]);
+        } else {
+            $masyarakat = Masyarakat::firstOrCreate(
+                ['nik' => $validatedData['nik']],
+                [
+                    'nama_masyarakat' => $validatedData['nama'],
+                    'id_desa' => null,
+                ]
+            );
+        }
 
-        return redirect()->route('laporan.buat')->with('success', 'Laporan darurat berhasil dikirim dan menunggu verifikasi.');
+        // Cari JenisBencana berdasarkan nama_bencana
+        $jenisBencana = JenisBencana::where('nama_bencana', $validatedData['jenis_bencana'])->first();
+        if (!$jenisBencana) {
+            return back()->withErrors(['jenis_bencana' => 'Jenis bencana tidak valid.'])->withInput();
+        }
+
+        // Parse waktu kejadian
+        $waktuKejadian = Carbon::parse($validatedData['waktu_kejadian']);
+        $tanggalKejadian = $waktuKejadian->format('Y-m-d');
+        $waktuKejadianTime = $waktuKejadian->format('H:i:s');
+
+        // Cari id_desa dari wilayah (coba match nama_desa dari input wilayah)
+        $desa = DesaWilayah::where('nama_desa', 'like', '%' . $validatedData['wilayah'] . '%')->first();
+        $idDesa = $desa?->id_desa ?? 1; // fallback ke 1 jika tidak ketemu
+
+        // Cari id_sekolah jika MBG
+        $idSekolah = null;
+        if ($validatedData['jenis_bencana'] === 'keracunan-mbg' && !empty($validatedData['sekolah_id'])) {
+            $sekolah = Sekolah::where('id_sekolah', $validatedData['sekolah_id'])->first();
+            $idSekolah = $sekolah?->id_sekolah;
+        }
+
+        // Generate kode_unik
+        $kodeUnik = 'LPR-' . date('Ymd') . '-' . str_pad(Laporan::count() + 1, 4, '0', STR_PAD_LEFT);
+
+        // Simpan Laporan
+        $laporan = Laporan::create([
+            'kode_unik' => $kodeUnik,
+            'id_masyarakat' => $masyarakat->id_masyarakat,
+            'id_jenis_bencana' => $jenisBencana->id_jenis_bencana,
+            'id_desa' => $idDesa,
+            'id_sekolah' => $idSekolah,
+            'judul_laporan' => $validatedData['jenis_bencana'] . ' di ' . $validatedData['wilayah'],
+            'deskripsi' => $validatedData['deskripsi'],
+            'tanggal_kejadian' => $tanggalKejadian,
+            'waktu_kejadian' => $waktuKejadianTime,
+            'tanggal_laporan' => Carbon::today(),
+            'waktu_laporan' => Carbon::now()->format('H:i:s'),
+            'alamat_lokasi' => $validatedData['wilayah'],
+            'status_verifikasi' => 'Menunggu Verifikasi',
+            'status_penanganan' => 'Belum Ditangani',
+            'tingkat_keparahan' => null,
+        ]);
+
+        // Simpan FotoLaporan
+        if ($fotoPath) {
+            FotoLaporan::create([
+                'id_laporan' => $laporan->id_laporan,
+                'url_foto' => $fotoPath,
+                'keterangan_foto' => 'Foto bukti laporan ' . $laporan->kode_unik,
+                'tanggal_upload' => Carbon::today(),
+                'waktu_upload' => Carbon::now()->format('H:i:s'),
+            ]);
+        }
+
+        return redirect()->route('laporan.buat')->with('success', 'Laporan darurat berhasil dikirim dan menunggu verifikasi. Kode laporan: ' . $kodeUnik);
     }
 }
