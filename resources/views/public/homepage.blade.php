@@ -216,6 +216,10 @@
         </div>
     </footer>
 
+    <!-- Data tabel laporan terkini dari database (sedang ditangani/selesai) -->
+    <script>
+        window.laporanTerkini = @json($laporanTerkini);
+    </script>
     <script src="assets/js/homepage.js"></script>
 </body>
 </html>

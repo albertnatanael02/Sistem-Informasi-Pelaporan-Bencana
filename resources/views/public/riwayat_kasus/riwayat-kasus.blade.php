@@ -118,6 +118,10 @@
         </div>
     </main>
 
+    <!-- Data riwayat kasus dari database (laporan disetujui, sedang ditangani/selesai) -->
+    <script>
+        window.riwayatData = @json($riwayat);
+    </script>
     <script src="{{ asset('assets/js/riwayat-kasus/riwayat.js') }}"></script>
     
 </body>
