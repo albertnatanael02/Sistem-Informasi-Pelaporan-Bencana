@@ -61,4 +61,7 @@ require __DIR__ . '/masyarakat/notifikasi.php';
 // Halaman Profil Masyarakat
 require __DIR__ . '/masyarakat/profil.php';
 
+// Halaman Update Laporan Masyarakat
+require __DIR__ . '/masyarakat/update-laporan.php';
+
     
