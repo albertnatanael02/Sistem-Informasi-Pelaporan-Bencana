@@ -108,7 +108,7 @@
                                 </td>
                                 <td class="cell-update">
                                     @if (!in_array($laporan->status_verifikasi, ['Selesai']))
-                                        <a href="#" class="btn btn--outline btn--sm update-btn" data-id="{{ $laporan->id_laporan }}"><i class="fa-solid fa-pencil"></i> Update</a>
+                                        <a href="{{ route('laporan.update.show', $laporan->id_laporan) }}" class="btn btn--outline btn--sm update-btn"><i class="fa-solid fa-pencil"></i> Update</a>
                                     @endif
                                 </td>
                             </tr>
@@ -127,26 +127,6 @@
     </section>
 
     <!-- Script JS -->
-    <script>
-        window.toggleDropdown = function(event) {
-            if (event) {
-                event.stopPropagation();
-            }
-            const menu = document.getElementById('accountDropdown');
-            if (menu) {
-                menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
-            }
-        };
-
-        window.addEventListener('click', function(event) {
-            const menu = document.getElementById('accountDropdown');
-            const toggle = document.querySelector('.dropdown-toggle');
-            if (menu && menu.style.display === 'block') {
-                if (toggle && !toggle.contains(event.target) && !menu.contains(event.target)) {
-                    menu.style.display = 'none';
-                }
-            }
-        });
-    </script>
+    <script src="{{ asset('assets/js/masyarakat/laporan-saya.js') }}"></script>
 </body>
 </html>

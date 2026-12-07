@@ -212,21 +212,7 @@
         </div>
     </section>
 
-    <!-- Rute data wilayah untuk dropdown bertingkat -->
-    <script>
-        window.wilayahRoutes = {
-            kabupaten: "{{ route('wilayah.kabupaten', ['provinsi' => '__ID__']) }}",
-            kecamatan: "{{ route('wilayah.kecamatan', ['kabupaten' => '__ID__']) }}",
-            desa: "{{ route('wilayah.desa', ['kecamatan' => '__ID__']) }}",
-        };
-        window.wilayahOld = {
-            kabupaten: "{{ old('kabupaten_kota_id') }}",
-            kecamatan: "{{ old('kecamatan_id') }}",
-            desa: "{{ old('desa_id') }}",
-        };
-    </script>
-    <!-- Script JS -->
+        <!-- Script JS -->
     <script src="{{ asset('assets/js/masyarakat/buat-laporan.js') }}"></script>
-    <script src="{{ asset('assets/js/main.js') }}"></script>
 </body>
 </html>
