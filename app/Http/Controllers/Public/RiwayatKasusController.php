@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Services\RiwayatKasusService;
 
 class RiwayatKasusController extends Controller
 {
-    public function index()
+    public function index(RiwayatKasusService $riwayatKasusService)
     {
-        return view('public.riwayat_kasus.riwayat-kasus');
+        $riwayat = $riwayatKasusService->latest();
+
+        return view('public.riwayat_kasus.riwayat-kasus', compact('riwayat'));
     }
 }

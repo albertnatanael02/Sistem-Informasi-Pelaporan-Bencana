@@ -5,12 +5,16 @@ namespace App\Http\Controllers\Masyarakat;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 use App\Models\Laporan;
 use App\Models\Masyarakat;
 use App\Models\JenisBencana;
 use App\Models\FotoLaporan;
 use App\Models\DesaWilayah;
+use App\Models\Provinsi;
 use App\Models\Sekolah;
+use Illuminate\Support\Str;
 use Carbon\Carbon;
 
 class LaporanController extends Controller
@@ -20,7 +24,11 @@ class LaporanController extends Controller
      */
     public function buatLaporan()
     {
-        return view('masyarakat.laporan.buat-laporan');
+        $jenisBencana = JenisBencana::orderBy('nama_bencana')->get();
+        $sekolahs = Sekolah::orderBy('nama_sekolah')->get();
+        $provinsis = Provinsi::orderBy('nama_provinsi')->get();
+
+        return view('masyarakat.laporan.buat-laporan', compact('jenisBencana', 'sekolahs', 'provinsis'));
     }
 
     /**
@@ -49,28 +57,61 @@ class LaporanController extends Controller
     public function submitLaporan(Request $request)
     {
         // Validasi input server-side
-        $validatedData = $request->validate([
+        $validator = Validator::make($request->all(), [
             'nama' => 'required|string|max:255',
             'nik' => ['required', 'string', 'size:16', 'regex:/^\d{16}$/'],
             'jenis_bencana' => 'required|string',
-            'sekolah_id' => 'nullable|required_if:jenis_bencana,keracunan-mbg|string',
+            'sekolah_id' => 'nullable|integer|exists:sekolah,id_sekolah',
+            'provinsi_id' => 'required|integer|exists:provinsi,id_provinsi',
+            'kabupaten_kota_id' => 'required|integer|exists:kabupaten_kota,id_kabupaten_kota',
+            'kecamatan_id' => 'required|integer|exists:kecamatan,id_kecamatan',
+            'desa_id' => 'required|integer|exists:desa_wilayah,id_desa',
             'wilayah' => 'required|string|max:255',
             'waktu_kejadian' => 'required|date',
+            'tingkat_keparahan' => 'nullable|in:Rendah,Sedang,Tinggi',
             'deskripsi' => 'required|string',
-            'foto_bukti' => 'required|image|mimes:jpeg,png,jpg|max:5120', // Maks. 5 MB
+            'foto_bukti' => 'required|file|image|mimes:jpeg,png,jpg,webp|max:10240', // Maks. 10 MB
         ], [
             'nik.size' => 'NIK harus tepat 16 digit.',
             'nik.regex' => 'NIK harus berupa angka.',
-            'foto_bukti.max' => 'Ukuran foto bukti maksimal adalah 5 MB.',
-            'sekolah_id.required_if' => 'Sekolah wajib dipilih khusus untuk kasus Keracunan MBG.',
+            'foto_bukti.required' => 'Foto bukti wajib diunggah.',
+            'foto_bukti.image' => 'File harus berupa gambar.',
+            'foto_bukti.max' => 'Ukuran foto bukti maksimal adalah 10 MB.',
+            'foto_bukti.uploaded' => 'Gagal mengunggah foto. Periksa koneksi atau coba file yang lebih kecil (Maks. 10MB).',
         ]);
+
+        if ($validator->fails()) {
+            $uploaded = $request->files->get('foto_bukti');
+
+            Log::warning('Submit laporan gagal validasi', [
+                'id_masyarakat' => Auth::guard('masyarakat')->id(),
+                'errors' => $validator->errors()->toArray(),
+                'foto' => $uploaded ? [
+                    'client_name' => $uploaded->getClientOriginalName(),
+                    'upload_error' => $uploaded->getError(),
+                    'size' => $uploaded->isValid() ? $uploaded->getSize() : null,
+                ] : null,
+                'upload_max_filesize' => ini_get('upload_max_filesize'),
+                'post_max_size' => ini_get('post_max_size'),
+            ]);
+
+            return back()->withErrors($validator)->withInput();
+        }
+
+        $validatedData = $validator->validated();
 
         // Proses unggah foto bukti
         $fotoPath = null;
         if ($request->hasFile('foto_bukti')) {
+            $uploadDir = public_path('uploads/laporan');
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0775, true);
+            }
+
             $file = $request->file('foto_bukti');
-            $filename = time() . '_' . $file->getClientOriginalName();
-            $file->move(public_path('uploads/laporan'), $filename);
+            $extension = $file->getClientOriginalExtension();
+            $filename = time() . '_' . Str::random(10) . '.' . $extension;
+            $file->move($uploadDir, $filename);
             $fotoPath = 'uploads/laporan/' . $filename;
         }
 
@@ -118,14 +159,45 @@ class LaporanController extends Controller
             return back()->withErrors(['jenis_bencana' => 'Jenis bencana tidak ditemukan di database.'])->withInput();
         }
 
+        // Kasus MBG wajib memilih sekolah (berdasarkan flag jika_mbg di database).
+        if ($jenisBencana->jika_mbg && empty($validatedData['sekolah_id'])) {
+            return back()->withErrors(['sekolah_id' => 'Sekolah wajib dipilih khusus untuk kasus MBG.'])->withInput();
+        }
+
         // Parse waktu kejadian
         $waktuKejadian = Carbon::parse($validatedData['waktu_kejadian']);
         $tanggalKejadian = $waktuKejadian->format('Y-m-d');
         $waktuKejadianTime = $waktuKejadian->format('H:i:s');
 
-        // Cari id_desa dari wilayah (coba match nama_desa dari input wilayah)
-        $desa = DesaWilayah::where('nama_desa', 'like', '%' . $validatedData['wilayah'] . '%')->first();
-        $idDesa = $desa?->id_desa ?? 1; // fallback ke 1 jika tidak ketemu
+        // Ambil desa beserta rantai wilayahnya, lalu pastikan pilihan bertingkat konsisten.
+        $desa = DesaWilayah::with(['kecamatan.kabupatenKota.provinsi'])->find($validatedData['desa_id']);
+        $kecamatan = $desa?->kecamatan;
+        $kabupaten = $kecamatan?->kabupatenKota;
+        $provinsi = $kabupaten?->provinsi;
+
+        if (
+            !$desa || !$kecamatan || !$kabupaten || !$provinsi ||
+            (int) $kecamatan->id_kecamatan !== (int) $validatedData['kecamatan_id'] ||
+            (int) $kabupaten->id_kabupaten_kota !== (int) $validatedData['kabupaten_kota_id'] ||
+            (int) $provinsi->id_provinsi !== (int) $validatedData['provinsi_id']
+        ) {
+            return back()->withErrors(['desa_id' => 'Kombinasi provinsi/kabupaten/kecamatan/desa tidak valid.'])->withInput();
+        }
+
+        // Susun alamat lengkap (dibatasi agar aman untuk kolom VARCHAR(255)).
+        $namaKabupaten = str_starts_with($kabupaten->nama_kabupaten_kota, $kabupaten->jenis_wilayah)
+            ? $kabupaten->nama_kabupaten_kota
+            : $kabupaten->jenis_wilayah . ' ' . $kabupaten->nama_kabupaten_kota;
+
+        $alamatLengkap = Str::limit(
+            trim($validatedData['wilayah'])
+                . ', ' . $desa->nama_desa
+                . ', Kec. ' . $kecamatan->nama_kecamatan
+                . ', ' . $namaKabupaten
+                . ', ' . $provinsi->nama_provinsi,
+            250,
+            ''
+        );
 
         // Cari id_sekolah jika kategori MBG / jika_mbg true
         $idSekolah = null;
@@ -136,26 +208,26 @@ class LaporanController extends Controller
             }
         }
 
-        // Generate kode_unik
-        $kodeUnik = 'LPR-' . date('Ymd') . '-' . str_pad(Laporan::count() + 1, 4, '0', STR_PAD_LEFT);
+        // Generate kode_unik (berbasis id terakhir agar tidak bentrok setelah ada data terhapus)
+        $kodeUnik = 'LPR-' . date('Ymd') . '-' . str_pad(((int) Laporan::max('id_laporan')) + 1, 4, '0', STR_PAD_LEFT);
 
         // Simpan Laporan
         $laporan = Laporan::create([
             'kode_unik' => $kodeUnik,
             'id_masyarakat' => $masyarakat->id_masyarakat,
             'id_jenis_bencana' => $jenisBencana->id_jenis_bencana,
-            'id_desa' => $idDesa,
+            'id_desa' => $desa->id_desa,
             'id_sekolah' => $idSekolah,
-            'judul_laporan' => $validatedData['jenis_bencana'] . ' di ' . $validatedData['wilayah'],
+            'judul_laporan' => Str::limit($jenisBencana->nama_bencana . ' di ' . $desa->nama_desa, 150, ''),
             'deskripsi' => $validatedData['deskripsi'],
             'tanggal_kejadian' => $tanggalKejadian,
             'waktu_kejadian' => $waktuKejadianTime,
             'tanggal_laporan' => Carbon::today(),
             'waktu_laporan' => Carbon::now()->format('H:i:s'),
-            'alamat_lokasi' => $validatedData['wilayah'],
+            'alamat_lokasi' => $alamatLengkap,
             'status_verifikasi' => 'Menunggu Verifikasi',
             'status_penanganan' => 'Belum Ditangani',
-            'tingkat_keparahan' => null,
+            'tingkat_keparahan' => $validatedData['tingkat_keparahan'] ?? null,
         ]);
 
         // Simpan FotoLaporan
@@ -168,6 +240,13 @@ class LaporanController extends Controller
                 'waktu_upload' => Carbon::now()->format('H:i:s'),
             ]);
         }
+
+        Log::info('Laporan baru dibuat', [
+            'id_laporan' => $laporan->id_laporan,
+            'kode_unik' => $kodeUnik,
+            'id_masyarakat' => $masyarakat->id_masyarakat,
+            'jenis_bencana' => $jenisBencana->nama_bencana,
+        ]);
 
         return redirect()->route('laporan.buat')->with('success', 'Laporan darurat berhasil dikirim dan menunggu verifikasi. Kode laporan: ' . $kodeUnik);
     }
