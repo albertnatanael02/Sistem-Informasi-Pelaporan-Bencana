@@ -3,15 +3,28 @@
 
     const POSTS_PER_PAGE = 5;
 
-    const allIncidents = Array.isArray(window.laporanTerkini) ? window.laporanTerkini : [];
-
-    let filteredIncidents = [...allIncidents];
-    let currentPage = 1;
-
     const searchInput = document.getElementById('report-search');
     const statusFilter = document.getElementById('status-filter');
     const reportTableBody = document.getElementById('report-table-body');
     const paginationContainer = document.getElementById('pagination');
+
+    let allIncidents = [];
+    const rawData = reportTableBody ? reportTableBody.dataset.laporan : '';
+    if (rawData) {
+        try {
+            const parsed = JSON.parse(rawData);
+            if (Array.isArray(parsed)) {
+                allIncidents = parsed;
+            }
+        } catch (e) {
+            allIncidents = [];
+        }
+    } else if (Array.isArray(window.laporanTerkini)) {
+        allIncidents = window.laporanTerkini;
+    }
+
+    let filteredIncidents = [...allIncidents];
+    let currentPage = 1;
 
     function renderTable(data) {
         if (data.length === 0) {
