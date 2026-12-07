@@ -3,5 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Masyarakat\NotifikasiController;
 
-// Rute untuk menampilkan halaman notifikasi masyarakat
-Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+Route::middleware(['auth:masyarakat'])->group(function () {
+    // Rute untuk menampilkan halaman notifikasi masyarakat
+    Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+});
