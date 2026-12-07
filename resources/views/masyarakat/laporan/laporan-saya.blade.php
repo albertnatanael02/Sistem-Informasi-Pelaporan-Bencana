@@ -23,7 +23,7 @@
 
             <nav class="navbar__menu">
                 <a href="/">Beranda</a>
-                <a href="/#pengumuman">Pengumuman</a>
+                <a href="/#pengumuman">Pengumumann</a>
                 <a href="/#laporan-terkini">Riwayat Kasus</a>
             </nav>
 
@@ -36,7 +36,7 @@
                             <i class="fa-solid fa-user"></i> {{ Auth::guard('masyarakat')->user()->nama_masyarakat ?? Auth::guard('masyarakat')->user()->username }} <i class="fa-solid fa-chevron-down" style="margin-left: 0.25rem;"></i>
                         </button>
                         <div class="dropdown-menu" id="accountDropdown">
-                            <a href="#" class="dropdown-item">
+                            <a href="{{ route('profil.index') }}" class="dropdown-item">
                                 <i class="fa-solid fa-user"></i> Profil
                             </a>
                             <a href="{{ route('laporan.saya') }}" class="dropdown-item">
@@ -81,12 +81,13 @@
                         <th>Jenis Bencana</th>
                         <th>Lokasi / Sekolah</th>
                         <th>Status</th>
+                        <th>Update</th>
                     </tr>
                 </thead>
                 <tbody id="table-laporan-saya">
                     @if($laporans->isEmpty())
                         <tr>
-                            <td colspan="4" style="text-align: center; color: var(--slate-500); padding: 2rem;">
+                            <td colspan="5" style="text-align: center; color: var(--slate-500); padding: 2rem;">
                                 Laporan kamu belum ada.
                             </td>
                         </tr>
@@ -105,6 +106,11 @@
                                 <td class="cell-status">
                                     <span class="badge {{ $laporan->status_verifikasi === 'Selesai' ? 'badge--success' : 'badge--warning' }} {{ $laporan->status_verifikasi === 'Ditolak' ? 'badge--danger' : '' }}">{{ $laporan->status_verifikasi }}</span>
                                 </td>
+                                <td class="cell-update">
+                                    @if (!in_array($laporan->status_verifikasi, ['Selesai']))
+                                        <a href="#" class="btn btn--outline btn--sm update-btn" data-id="{{ $laporan->id_laporan }}"><i class="fa-solid fa-pencil"></i> Update</a>
+                                    @endif
+                                </td>
                             </tr>
                         @endforeach
                     @endif
@@ -121,7 +127,26 @@
     </section>
 
     <!-- Script JS -->
-    {{-- Data laporan ditampilkan dari server via Blade --}}
-    <script src="{{ asset('assets/js/main.js') }}"></script>
+    <script>
+        window.toggleDropdown = function(event) {
+            if (event) {
+                event.stopPropagation();
+            }
+            const menu = document.getElementById('accountDropdown');
+            if (menu) {
+                menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+            }
+        };
+
+        window.addEventListener('click', function(event) {
+            const menu = document.getElementById('accountDropdown');
+            const toggle = document.querySelector('.dropdown-toggle');
+            if (menu && menu.style.display === 'block') {
+                if (toggle && !toggle.contains(event.target) && !menu.contains(event.target)) {
+                    menu.style.display = 'none';
+                }
+            }
+        });
+    </script>
 </body>
 </html>

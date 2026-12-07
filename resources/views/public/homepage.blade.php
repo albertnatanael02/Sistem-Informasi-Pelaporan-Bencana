@@ -41,7 +41,7 @@
                             <i class="fa-solid fa-user"></i> {{ Auth::guard('masyarakat')->user()->nama_masyarakat ?? Auth::guard('masyarakat')->user()->username }} <i class="fa-solid fa-chevron-down" style="margin-left: 0.25rem;"></i>
                         </button>
                         <div class="dropdown-menu" id="accountDropdown">
-                            <a href="#" class="dropdown-item">
+                            <a href="{{ route('profil.index') }}" class="dropdown-item">
                                 <i class="fa-solid fa-user"></i> Profil
                             </a>
                             <a href="{{ route('laporan.saya') }}" class="dropdown-item laporan-saya">

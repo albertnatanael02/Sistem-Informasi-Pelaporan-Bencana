@@ -69,13 +69,19 @@
         <i class="fa-solid fa-circle-check"></i> Laporan sedang di proses
     </p>
 
+    <p class="laporan-duplikat">Laporan bencana serupa sudah ada dan sedang ditangani oleh petugas.</p>
+
     @if($errors->any())
         <div id="laporan-errors" style="background: #fee2e2; color: #dc2626; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
-            <ul style="margin: 0; padding-left: 1.5rem;">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
+            @if($errors->has('duplikat'))
+                <p class="laporan-duplikat" style="margin: 0; font-weight: bold;">{{ $errors->first('duplikat') }}</p>
+            @else
+                <ul style="margin: 0; padding-left: 1.5rem;">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            @endif
         </div>
     @endif
 
