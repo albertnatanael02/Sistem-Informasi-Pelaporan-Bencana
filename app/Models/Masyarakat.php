@@ -12,6 +12,10 @@ class Masyarakat extends Authenticatable
 
     protected $primaryKey = 'id_masyarakat';
 
+    public $incrementing = true;
+
+    protected $keyType = 'int';
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -27,10 +31,6 @@ class Masyarakat extends Authenticatable
         'password_hash',
     ];
 
-    /**
-     * Memberitahu Laravel bahwa password disimpan
-     * pada kolom password_hash.
-     */
     public function getAuthPassword(): string
     {
         return (string) $this->password_hash;
@@ -49,33 +49,6 @@ class Masyarakat extends Authenticatable
     {
         return $this->hasMany(
             Laporan::class,
-            'id_masyarakat',
-            'id_masyarakat'
-        );
-    }
-
-    public function updateLaporan(): HasMany
-    {
-        return $this->hasMany(
-            UpdateLaporan::class,
-            'id_masyarakat',
-            'id_masyarakat'
-        );
-    }
-
-    public function riwayatStatusLaporan(): HasMany
-    {
-        return $this->hasMany(
-            RiwayatStatusLaporan::class,
-            'id_masyarakat',
-            'id_masyarakat'
-        );
-    }
-
-    public function notifikasi(): HasMany
-    {
-        return $this->hasMany(
-            Notifikasi::class,
             'id_masyarakat',
             'id_masyarakat'
         );

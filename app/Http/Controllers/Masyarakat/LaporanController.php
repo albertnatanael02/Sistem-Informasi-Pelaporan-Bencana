@@ -24,6 +24,26 @@ class LaporanController extends Controller
     }
 
     /**
+     * Menampilkan daftar laporan milik masyarakat yang sedang login.
+     */
+    public function laporanSaya()
+    {
+        $masyarakat = Auth::guard('masyarakat')->user();
+        
+        $laporans = Laporan::with([
+            'jenisBencana',
+            'desa',
+            'sekolah',
+            'fotoLaporan'
+        ])
+        ->where('id_masyarakat', $masyarakat->id_masyarakat)
+        ->orderBy('tanggal_laporan', 'desc')
+        ->get();
+
+        return view('masyarakat.laporan.laporan-saya', compact('laporans'));
+    }
+
+    /**
      * Menyimpan data laporan dari masyarakat ke database.
      */
     public function submitLaporan(Request $request)
@@ -73,10 +93,29 @@ class LaporanController extends Controller
             );
         }
 
-        // Cari JenisBencana berdasarkan nama_bencana
-        $jenisBencana = JenisBencana::where('nama_bencana', $validatedData['jenis_bencana'])->first();
+        // Pencocokan JenisBencana dengan database menggunakan mapping & fallback pencarian
+        $jenisBencanaInput = $validatedData['jenis_bencana'];
+        
+        $mappingBencana = [
+            'Keracunan Makan Bergizi Gratis (MBG)' => 'Keracunan MBG',
+            'keracunan-mbg' => 'Keracunan MBG',
+            'Banjir' => 'Banjir',
+            'Tanah Longsor' => 'Tanah Longsor',
+            'Gempa Bumi' => 'Gempa Bumi',
+            'Angin Puting Beliung' => 'Angin Puting Beliung',
+            'Kebakaran' => 'Kebakaran',
+            'Wabah Penyakit' => 'Wabah Penyakit',
+            'Konflik Sosial' => 'Konflik Sosial',
+        ];
+
+        $namaBencanaDb = $mappingBencana[$jenisBencanaInput] ?? $jenisBencanaInput;
+
+        $jenisBencana = JenisBencana::where('nama_bencana', $namaBencanaDb)
+            ->orWhereRaw('LOWER(nama_bencana) = ?', [strtolower($jenisBencanaInput)])
+            ->first();
+
         if (!$jenisBencana) {
-            return back()->withErrors(['jenis_bencana' => 'Jenis bencana tidak valid.'])->withInput();
+            return back()->withErrors(['jenis_bencana' => 'Jenis bencana tidak ditemukan di database.'])->withInput();
         }
 
         // Parse waktu kejadian
@@ -88,11 +127,13 @@ class LaporanController extends Controller
         $desa = DesaWilayah::where('nama_desa', 'like', '%' . $validatedData['wilayah'] . '%')->first();
         $idDesa = $desa?->id_desa ?? 1; // fallback ke 1 jika tidak ketemu
 
-        // Cari id_sekolah jika MBG
+        // Cari id_sekolah jika kategori MBG / jika_mbg true
         $idSekolah = null;
-        if ($validatedData['jenis_bencana'] === 'keracunan-mbg' && !empty($validatedData['sekolah_id'])) {
-            $sekolah = Sekolah::where('id_sekolah', $validatedData['sekolah_id'])->first();
-            $idSekolah = $sekolah?->id_sekolah;
+        if ($jenisBencana->jika_mbg || str_contains(strtolower($jenisBencana->nama_bencana), 'mbg')) {
+            if (!empty($validatedData['sekolah_id'])) {
+                $sekolah = Sekolah::where('id_sekolah', $validatedData['sekolah_id'])->first();
+                $idSekolah = $sekolah?->id_sekolah;
+            }
         }
 
         // Generate kode_unik

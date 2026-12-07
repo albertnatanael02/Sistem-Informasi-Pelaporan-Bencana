@@ -43,8 +43,6 @@ class RegisterController extends Controller
                 'max:50',
                 'alpha_dash',
                 Rule::unique('masyarakat', 'username'),
-                Rule::unique('admin', 'username'),
-                Rule::unique('petugas', 'username'),
             ],
 
             'password' => [
@@ -52,6 +50,18 @@ class RegisterController extends Controller
                 'string',
                 'min:8',
                 'confirmed',
+            ],
+
+            'no_hp' => [
+                'nullable',
+                'string',
+                'max:20',
+                'regex:/^[0-9+]+$/',
+            ],
+
+            'id_desa' => [
+                'nullable',
+                'exists:desa_wilayah,id_desa',
             ],
         ], [
             'nik.required' => 'NIK wajib diisi.',
@@ -68,6 +78,9 @@ class RegisterController extends Controller
             'password.required' => 'Password wajib diisi.',
             'password.min' => 'Password minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak sesuai.',
+
+            'no_hp.regex' => 'Nomor HP hanya boleh berisi angka dan tanda plus (+).',
+            'id_desa.exists' => 'Desa yang dipilih tidak valid.',
         ]);
 
         // Buat akun masyarakat.
@@ -76,8 +89,8 @@ class RegisterController extends Controller
             'nama_masyarakat' => $validated['nama_masyarakat'],
             'username' => $validated['username'],
             'password_hash' => Hash::make($validated['password']),
-            'id_desa' => null,
-            'no_hp' => null,
+            'id_desa' => $validated['id_desa'] ?? null,
+            'no_hp' => $validated['no_hp'] ?? null,
         ]);
 
         return redirect()

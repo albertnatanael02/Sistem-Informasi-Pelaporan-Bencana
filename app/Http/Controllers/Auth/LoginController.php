@@ -28,25 +28,12 @@ class LoginController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $username = $credentials['username'];
-        $password = $credentials['password'];
+        $masyarakat = Masyarakat::where('username', $credentials['username'])->first();
 
-        // Cari username pada tabel Masyarakat
-        $masyarakat = Masyarakat::where('username', $username)->first();
-
-        // Username tidak ditemukan
-        if (!$masyarakat) {
-            return back()
-                ->withInput($request->only('username'))
-                ->withErrors([
-                    'username' => 'Username atau password salah.',
-                ]);
-        }
-
-        // Pastikan password tersedia dan cocok dengan hash database.
         if (
+            !$masyarakat ||
             empty($masyarakat->password_hash) ||
-            !Hash::check($password, $masyarakat->password_hash)
+            !Hash::check($credentials['password'], $masyarakat->password_hash)
         ) {
             return back()
                 ->withInput($request->only('username'))
@@ -55,14 +42,7 @@ class LoginController extends Controller
                 ]);
         }
 
-        // Bersihkan sesi autentikasi peran sebelumnya.
-        Auth::guard('masyarakat')->logout();
-
-        // Login menggunakan guard masyarakat.
         Auth::guard('masyarakat')->login($masyarakat);
-
-        // Gunakan guard yang sesuai untuk request berikutnya.
-        Auth::shouldUse('masyarakat');
 
         $request->session()->regenerate();
 

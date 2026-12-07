@@ -3,12 +3,19 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Services\PengumumanService;
 
 class PengumumanController extends Controller
 {
-    public function index()
+    /**
+     * Menampilkan pengumuman publik.
+     *
+     * Sumber data: laporan yang sudah disetujui dan sedang ditangani.
+     */
+    public function index(PengumumanService $pengumumanService)
     {
-        return view('public.pengumuman.pengumuman');
+        $pengumuman = $pengumumanService->latest();
+
+        return view('public.pengumuman.pengumuman', compact('pengumuman'));
     }
 }
