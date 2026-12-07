@@ -14,6 +14,7 @@ use App\Http\Controllers\Petugas\KoordinasiController;
 use App\Http\Controllers\Petugas\PengumumanController as PetugasPengumumanController;
 use App\Http\Controllers\Petugas\LaporanController;
 use App\Http\Controllers\Petugas\NotifikasiController;
+
 // Homepage publik.
 Route::get('/', [HomeController::class, 'index'])
     ->name('home');
@@ -77,4 +78,27 @@ Route::middleware('role:petugas')->prefix('petugas')->name('petugas.')->group(fu
 
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])
         ->name('notifikasi');
+
+    Route::get('/verifikasi/{id}', [VerifikasiController::class, 'show'])
+        ->name('verifikasi.detail');
+    
+    Route::post('/verifikasi/{id}/setujui', [VerifikasiController::class, 'setujui'])
+    ->name('verifikasi.setujui');
+
+    Route::post('/verifikasi/{id}/tolak', [VerifikasiController::class, 'tolak'])
+        ->name('verifikasi.tolak');
+    Route::post('/penanganan/{id}/update',[PenangananController::class, 'update'])
+    ->name('penanganan.update');
+
+    Route::get('/pengumuman', [PetugasPengumumanController::class, 'index'])
+    ->name('pengumuman');
+
+    Route::post('/pengumuman', [PetugasPengumumanController::class, 'store'])
+        ->name('pengumuman.store');
+
+    Route::post('/pengumuman/{id}/toggle', [PetugasPengumumanController::class, 'toggle'])
+        ->name('pengumuman.toggle');
+
+    Route::post('/koordinasi', [KoordinasiController::class, 'store'])
+        ->name('koordinasi.store');
 });
