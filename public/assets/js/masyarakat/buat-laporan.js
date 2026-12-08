@@ -2,6 +2,7 @@
     'use strict';
 
     const form = document.getElementById('form-laporan');
+    const kategoriSelect = document.getElementById('kategori_id');
     const jenisBencanaSelect = document.getElementById('jenis_bencana');
     const mbgGroup = document.getElementById('mbg-school-group');
     const fotoInput = document.getElementById('foto_bukti');
@@ -127,8 +128,63 @@
         }
     }
 
+    // Dropdown bertingkat: kategori -> jenis bencana.
+    const kategoriBencanaData = Array.isArray(window.kategoriBencanaData) ? window.kategoriBencanaData : [];
+    const selectedKategoriAwal = window.oldKategoriId || (kategoriSelect ? kategoriSelect.value : '');
+    const selectedJenisAwal = window.oldJenisBencana || '';
+
+    function populateJenisBencana(selectedJenis) {
+        if (!kategoriSelect || !jenisBencanaSelect) return;
+
+        const kategori = kategoriBencanaData.find(function (item) {
+            return String(item.id) === String(kategoriSelect.value);
+        });
+
+        jenisBencanaSelect.innerHTML = '';
+
+        if (!kategori) {
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = '-- Pilih Kategori Bencana terlebih dahulu --';
+            jenisBencanaSelect.appendChild(placeholder);
+            jenisBencanaSelect.disabled = true;
+            handleJenisBencanaChange();
+            return;
+        }
+
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = '-- Pilih Jenis Bencana --';
+        jenisBencanaSelect.appendChild(placeholder);
+
+        kategori.jenis.forEach(function (jenis) {
+            const option = document.createElement('option');
+            option.value = jenis.nama;
+            option.textContent = jenis.label;
+            option.dataset.mbg = jenis.jika_mbg ? '1' : '0';
+            if (selectedJenis && selectedJenis === jenis.nama) {
+                option.selected = true;
+            }
+            jenisBencanaSelect.appendChild(option);
+        });
+
+        jenisBencanaSelect.disabled = false;
+        handleJenisBencanaChange();
+    }
+
+    if (kategoriSelect) {
+        if (selectedKategoriAwal) {
+            kategoriSelect.value = selectedKategoriAwal;
+        }
+
+        populateJenisBencana(selectedJenisAwal);
+
+        kategoriSelect.addEventListener('change', function () {
+            populateJenisBencana('');
+        });
+    }
+
     jenisBencanaSelect.addEventListener('change', handleJenisBencanaChange);
-    handleJenisBencanaChange(); // Inisialisasi awal
 
     // Jika ada error validasi dari server, gulir otomatis ke kotak error.
     const errorBox = document.getElementById('laporan-errors');
