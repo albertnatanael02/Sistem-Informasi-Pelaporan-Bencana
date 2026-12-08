@@ -74,11 +74,28 @@ class LaporanController extends Controller
             ->orWhereRaw('LOWER(nama_bencana) = ?', [strtolower($jenisBencanaInput)])
             ->first();
 
-        if ($jenisBencanaModel && $request->filled('desa_id')) {
+        // Cek duplikat hanya untuk kejadian pada tanggal, jenis bencana, dan desa yang sama.
+        // Laporan yang sudah ditolak atau penanganannya selesai tidak dianggap duplikat
+        // agar masyarakat tetap bisa melaporkan kejadian baru.
+        $tanggalKejadianCek = null;
+        if ($request->filled('waktu_kejadian')) {
+            try {
+                $tanggalKejadianCek = Carbon::parse($request->input('waktu_kejadian'))->toDateString();
+            } catch (\Throwable $e) {
+                // Format tanggal tidak valid akan ditangani oleh validasi di bawah.
+            }
+        }
+
+        if ($jenisBencanaModel && $request->filled('desa_id') && $tanggalKejadianCek) {
             $laporanLama = Laporan::where('id_jenis_bencana', $jenisBencanaModel->id_jenis_bencana)
                 ->where('id_desa', $request->input('desa_id'))
-                ->whereIn('status_verifikasi', ['Menunggu Verifikasi', 'Terverifikasi'])
-                ->first();
+                ->whereDate('tanggal_kejadian', $tanggalKejadianCek)
+                ->whereIn('status_verifikasi', ['Menunggu Verifikasi', 'Disetujui'])
+                ->where(function ($query) {
+                    $query->whereNull('status_penanganan')
+                        ->orWhere('status_penanganan', '!=', 'Selesai');
+                })
+                ->exists();
 
             if ($laporanLama) {
                 return back()->withErrors(['duplikat' => 'Laporan bencana serupa sudah ada dan sedang ditangani oleh petugas.'])->withInput();
