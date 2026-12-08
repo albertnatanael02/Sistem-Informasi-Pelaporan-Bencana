@@ -97,8 +97,11 @@ Route::middleware('role:petugas')->prefix('petugas')->name('petugas.')->group(fu
         ->name('notifikasi');
 });
 
-// Halaman Laporan Masyarakat
+// Halaman Masyarakat
 require __DIR__ . '/masyarakat/laporan.php';
+require __DIR__ . '/masyarakat/notifikasi.php';
+require __DIR__ . '/masyarakat/profil.php';
+require __DIR__ . '/masyarakat/update-laporan.php';
 
 // Kelola Data Petugas & AJAX Wilayah
 Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
