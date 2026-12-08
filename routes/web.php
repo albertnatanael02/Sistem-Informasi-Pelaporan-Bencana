@@ -7,6 +7,10 @@ use App\Http\Controllers\Public\RiwayatKasusController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\PetugasController;
+use App\Http\Controllers\Admin\PenggunaController;
+use App\Http\Controllers\Admin\WilayahController;
+use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
 use App\Http\Controllers\Petugas\VerifikasiController;
 use App\Http\Controllers\Petugas\PenangananController;
@@ -60,45 +64,70 @@ Route::get('/petugas/dashboard', [PetugasDashboardController::class, 'index'])
 
 // Menu Petugas
 Route::middleware('role:petugas')->prefix('petugas')->name('petugas.')->group(function () {
-
     Route::get('/verifikasi', [VerifikasiController::class, 'index'])
         ->name('verifikasi');
+    Route::get('/verifikasi/{id}', [VerifikasiController::class, 'show'])
+        ->name('verifikasi.detail');
+    Route::post('/verifikasi/{id}/setujui', [VerifikasiController::class, 'setujui'])
+        ->name('verifikasi.setujui');
+    Route::post('/verifikasi/{id}/tolak', [VerifikasiController::class, 'tolak'])
+        ->name('verifikasi.tolak');
 
     Route::get('/penanganan', [PenangananController::class, 'index'])
         ->name('penanganan');
+    Route::post('/penanganan/{id}/update', [PenangananController::class, 'update'])
+        ->name('penanganan.update');
 
     Route::get('/koordinasi', [KoordinasiController::class, 'index'])
         ->name('koordinasi');
+    Route::post('/koordinasi', [KoordinasiController::class, 'store'])
+        ->name('koordinasi.store');
 
     Route::get('/pengumuman', [PetugasPengumumanController::class, 'index'])
         ->name('pengumuman');
+    Route::post('/pengumuman', [PetugasPengumumanController::class, 'store'])
+        ->name('pengumuman.store');
+    Route::post('/pengumuman/{id}/toggle', [PetugasPengumumanController::class, 'toggle'])
+        ->name('pengumuman.toggle');
 
     Route::get('/laporan', [LaporanController::class, 'index'])
         ->name('laporan');
 
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])
         ->name('notifikasi');
+});
 
-    Route::get('/verifikasi/{id}', [VerifikasiController::class, 'show'])
-        ->name('verifikasi.detail');
-    
-    Route::post('/verifikasi/{id}/setujui', [VerifikasiController::class, 'setujui'])
-    ->name('verifikasi.setujui');
+// Halaman Laporan Masyarakat
+require __DIR__ . '/masyarakat/laporan.php';
 
-    Route::post('/verifikasi/{id}/tolak', [VerifikasiController::class, 'tolak'])
-        ->name('verifikasi.tolak');
-    Route::post('/penanganan/{id}/update',[PenangananController::class, 'update'])
-    ->name('penanganan.update');
+// Kelola Data Petugas & AJAX Wilayah
+Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/petugas', [PetugasController::class, 'index'])->name('petugas.index');
+    Route::post('/petugas', [PetugasController::class, 'store'])->name('petugas.store');
+    Route::put('/petugas/{id}', [PetugasController::class, 'update'])->name('petugas.update');
+    Route::patch('/petugas/{id}/status', [PetugasController::class, 'toggleStatus'])->name('petugas.status');
+    Route::patch('/petugas/{id}/reset-password', [PetugasController::class, 'resetPassword'])->name('petugas.reset');
+    Route::get('/ajax-wilayah', [PetugasController::class, 'ajaxWilayah'])->name('ajax.wilayah');
+});
 
-    Route::get('/pengumuman', [PetugasPengumumanController::class, 'index'])
-    ->name('pengumuman');
+// Kelola Data Masyarakat (NIK)
+Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/pengguna', [PenggunaController::class, 'index'])->name('masyarakat.index');
+    Route::post('/pengguna', [PenggunaController::class, 'store'])->name('masyarakat.store');
+    Route::put('/pengguna/{id}', [PenggunaController::class, 'update'])->name('masyarakat.update');
+    Route::patch('/pengguna/{id}/reset-password', [PenggunaController::class, 'resetPassword'])->name('masyarakat.reset');
+});
 
-    Route::post('/pengumuman', [PetugasPengumumanController::class, 'store'])
-        ->name('pengumuman.store');
+// Kelola Data Wilayah Administratif
+Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/wilayah', [WilayahController::class, 'index'])->name('wilayah.index');
+    Route::post('/wilayah/provinsi', [WilayahController::class, 'storeProvinsi'])->name('wilayah.provinsi.store');
+    Route::post('/wilayah/kabupaten', [WilayahController::class, 'storeKabupaten'])->name('wilayah.kabupaten.store');
+    Route::post('/wilayah/kecamatan', [WilayahController::class, 'storeKecamatan'])->name('wilayah.kecamatan.store');
+    Route::post('/wilayah/desa', [WilayahController::class, 'storeDesa'])->name('wilayah.desa.store');
+});
 
-    Route::post('/pengumuman/{id}/toggle', [PetugasPengumumanController::class, 'toggle'])
-        ->name('pengumuman.toggle');
-
-    Route::post('/koordinasi', [KoordinasiController::class, 'store'])
-        ->name('koordinasi.store');
+// Profil Admin
+Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
 });

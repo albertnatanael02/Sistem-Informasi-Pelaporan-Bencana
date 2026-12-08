@@ -1,0 +1,272 @@
+:root {
+    --slate-50: #f8fafc;
+    --slate-100: #f1f5f9;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+    --slate-500: #64748b;
+    --slate-600: #475569;
+    --slate-700: #334155;
+    --slate-800: #1e293b;
+    --slate-900: #0f172a;
+
+    --red-100: #fee2e2;
+    --red-600: #dc2626;
+    --red-700: #b91c1c;
+
+    --amber-500: #f59e0b;
+
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: var(--slate-50);
+    color: var(--slate-800);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.5;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.container {
+    width: 100%;
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+/* Navbar */
+.navbar {
+    background: #fff;
+    border-bottom: 1px solid var(--slate-200);
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.navbar__inner {
+    height: 5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.brand__icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    background: var(--red-600);
+    color: #fff;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.brand__name {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--slate-900);
+    line-height: 1;
+}
+
+.brand__tagline {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--slate-500);
+    margin-top: 0.25rem;
+}
+
+.navbar__menu {
+    display: none;
+    align-items: center;
+    gap: 1.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--slate-600);
+}
+
+.navbar__menu a:hover {
+    color: var(--red-600);
+}
+
+.navbar__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.btn--sm {
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+}
+
+.btn--lg {
+    padding: 0.875rem 1.5rem;
+    font-size: 1rem;
+    border-radius: var(--radius-md);
+    width: 100%;
+}
+
+.btn--danger {
+    background: var(--red-600);
+    color: #fff;
+}
+
+.btn--danger:hover {
+    background: var(--red-700);
+}
+
+.btn--outline {
+    background: transparent;
+    border-color: var(--slate-300);
+    color: var(--slate-700);
+}
+
+.btn--outline:hover {
+    background: var(--amber-500);
+    color: var(--slate-50);
+    border-color: var(--amber-500);
+}
+
+/* Form Section */
+.buat-laporan-section {
+    padding: 3rem 0;
+}
+
+.form-card {
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.form-card__header {
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--slate-200);
+    padding-bottom: 1rem;
+}
+
+.form-card__title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--slate-900);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.form-card__subtitle {
+    font-size: 0.875rem;
+    color: var(--slate-500);
+    margin-top: 0.25rem;
+}
+
+.form-group {
+    margin-bottom: 1.25rem;
+}
+
+.form-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--slate-700);
+    margin-bottom: 0.5rem;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    border: 1px solid var(--slate-300);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--slate-800);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-control:focus {
+    border-color: var(--red-600);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 6rem;
+}
+
+.file-upload-box {
+    border: 2px dashed var(--slate-300);
+    padding: 1.5rem;
+    border-radius: var(--radius-sm);
+    text-align: center;
+    background: var(--slate-50);
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.file-upload-box:hover {
+    border-color: var(--red-600);
+}
+
+.error-text {
+    font-size: 0.75rem;
+    color: var(--red-600);
+    margin-top: 0.25rem;
+    display: none;
+}
+
+.form-group.error .form-control {
+    border-color: var(--red-600);
+}
+
+.form-group.error .error-text {
+    display: block;
+}
+
+.hidden {
+    display: none !important;
+}
+
+@media (min-width: 768px) {
+    .navbar__menu {
+        display: flex;
+    }
+}
