@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Models\Laporan;
 use App\Models\Masyarakat;
 use App\Models\JenisBencana;
+use App\Models\KategoriBencana;
 use App\Models\FotoLaporan;
 use App\Models\DesaWilayah;
 use App\Models\Provinsi;
@@ -24,11 +25,39 @@ class LaporanController extends Controller
      */
     public function buatLaporan()
     {
-        $jenisBencana = JenisBencana::orderBy('nama_bencana')->get();
+        // Kategori dan jenis bencana dikirim berkelompok agar pilihan jenis
+        // bisa difilter setelah pengguna memilih kategori.
+        $kategoriBencana = KategoriBencana::with([
+                'jenisBencana' => fn ($query) => $query->orderBy('nama_bencana'),
+            ])
+            ->orderBy('nama_kategori')
+            ->get();
+
+        $kategoriBencanaData = $kategoriBencana->map(function ($kategori) {
+            return [
+                'id' => $kategori->id_kategori,
+                'nama' => $kategori->nama_kategori,
+                'jenis' => $kategori->jenisBencana->map(function ($jenis) {
+                    return [
+                        'nama' => $jenis->nama_bencana,
+                        'label' => $jenis->nama_bencana === 'Keracunan MBG'
+                            ? 'Keracunan Makan Bergizi Gratis (MBG)'
+                            : $jenis->nama_bencana,
+                        'jika_mbg' => (bool) $jenis->jika_mbg,
+                    ];
+                })->values(),
+            ];
+        })->values();
+
         $sekolahs = Sekolah::orderBy('nama_sekolah')->get();
         $provinsis = Provinsi::orderBy('nama_provinsi')->get();
 
-        return view('masyarakat.laporan.buat-laporan', compact('jenisBencana', 'sekolahs', 'provinsis'));
+        return view('masyarakat.laporan.buat-laporan', compact(
+            'kategoriBencana',
+            'kategoriBencanaData',
+            'sekolahs',
+            'provinsis'
+        ));
     }
 
     /**
@@ -106,6 +135,7 @@ class LaporanController extends Controller
         $validator = Validator::make($request->all(), [
             'nama' => 'required|string|max:255',
             'nik' => ['required', 'string', 'size:16', 'regex:/^\d{16}$/'],
+            'kategori_id' => 'required|integer|exists:kategori_bencana,id_kategori',
             'jenis_bencana' => 'required|string',
             'sekolah_id' => 'nullable|integer|exists:sekolah,id_sekolah',
             'provinsi_id' => 'required|integer|exists:provinsi,id_provinsi',
@@ -120,6 +150,9 @@ class LaporanController extends Controller
         ], [
             'nik.size' => 'NIK harus tepat 16 digit.',
             'nik.regex' => 'NIK harus berupa angka.',
+            'kategori_id.required' => 'Kategori bencana wajib dipilih.',
+            'kategori_id.exists' => 'Kategori bencana tidak valid.',
+            'jenis_bencana.required' => 'Jenis bencana wajib dipilih.',
             'foto_bukti.required' => 'Foto bukti wajib diunggah.',
             'foto_bukti.image' => 'File harus berupa gambar.',
             'foto_bukti.max' => 'Ukuran foto bukti maksimal adalah 10 MB.',
@@ -203,6 +236,11 @@ class LaporanController extends Controller
 
         if (!$jenisBencana) {
             return back()->withErrors(['jenis_bencana' => 'Jenis bencana tidak ditemukan di database.'])->withInput();
+        }
+
+        // Pastikan jenis bencana yang dipilih memang berada di kategori yang dipilih.
+        if ((int) $jenisBencana->id_kategori !== (int) $validatedData['kategori_id']) {
+            return back()->withErrors(['jenis_bencana' => 'Jenis bencana tidak sesuai dengan kategori yang dipilih.'])->withInput();
         }
 
         // Kasus MBG wajib memilih sekolah (berdasarkan flag jika_mbg di database).
