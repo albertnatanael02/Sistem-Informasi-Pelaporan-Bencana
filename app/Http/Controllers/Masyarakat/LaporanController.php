@@ -144,7 +144,6 @@ class LaporanController extends Controller
             'desa_id' => 'required|integer|exists:desa_wilayah,id_desa',
             'wilayah' => 'required|string|max:255',
             'waktu_kejadian' => 'required|date',
-            'tingkat_keparahan' => 'nullable|in:Rendah,Sedang,Tinggi',
             'deskripsi' => 'required|string',
             'foto_bukti' => 'required|file|image|mimes:jpeg,png,jpg,webp|max:10240', // Maks. 10 MB
         ], [
@@ -311,7 +310,8 @@ class LaporanController extends Controller
             'alamat_lokasi' => $alamatLengkap,
             'status_verifikasi' => 'Menunggu Verifikasi',
             'status_penanganan' => 'Belum Ditangani',
-            'tingkat_keparahan' => $validatedData['tingkat_keparahan'] ?? null,
+            // Tingkat keparahan ditetapkan oleh petugas saat verifikasi.
+            'tingkat_keparahan' => null,
         ]);
 
         // Simpan FotoLaporan

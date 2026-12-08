@@ -178,17 +178,6 @@
                     <input type="text" id="wilayah" name="wilayah" class="form-control" placeholder="Contoh: Kp. Cikopo RT 02/RW 05, dekat jembatan" value="{{ old('wilayah') }}" required>
                 </div>
 
-                <!-- Tingkat Keparahan -->
-                <div class="form-group">
-                    <label class="form-label" for="tingkat_keparahan">Tingkat Keparahan</label>
-                    <select id="tingkat_keparahan" name="tingkat_keparahan" class="form-control">
-                        <option value="">-- Pilih (opsional) --</option>
-                        <option value="Rendah" {{ old('tingkat_keparahan') === 'Rendah' ? 'selected' : '' }}>Rendah</option>
-                        <option value="Sedang" {{ old('tingkat_keparahan', 'Sedang') === 'Sedang' ? 'selected' : '' }}>Sedang</option>
-                        <option value="Tinggi" {{ old('tingkat_keparahan') === 'Tinggi' ? 'selected' : '' }}>Tinggi</option>
-                    </select>
-                </div>
-
                 <!-- Waktu Kejadian -->
                 <div class="form-group">
                     <label class="form-label" for="waktu_kejadian">Waktu Kejadian</label>

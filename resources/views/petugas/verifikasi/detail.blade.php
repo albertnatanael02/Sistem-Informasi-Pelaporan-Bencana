@@ -73,6 +73,13 @@
                     </p>
                 </div>
 
+                <div>
+                    <p class="text-slate-500 text-sm">Tingkat Keparahan</p>
+                    <p class="font-semibold">
+                        {{ $laporan->tingkat_keparahan ?: 'Belum ditetapkan (menunggu verifikasi petugas)' }}
+                    </p>
+                </div>
+
             </div>
 
             @if($laporan->status_verifikasi === 'Menunggu Verifikasi')
@@ -89,6 +96,30 @@
                       onsubmit="return confirm('Apakah kamu yakin ingin menyetujui laporan ini?')">
 
                     @csrf
+
+                    <div class="mb-4">
+                        <label for="tingkat_keparahan" class="block font-semibold mb-2">
+                            Tingkat Keparahan
+                        </label>
+
+                        <select name="tingkat_keparahan"
+                                id="tingkat_keparahan"
+                                required
+                                class="w-full border rounded-lg p-3">
+                            <option value="">-- Pilih Tingkat Keparahan --</option>
+                            @foreach (['Rendah', 'Sedang', 'Tinggi'] as $tingkat)
+                                <option value="{{ $tingkat }}" {{ old('tingkat_keparahan') === $tingkat ? 'selected' : '' }}>
+                                    {{ $tingkat }}
+                                </option>
+                            @endforeach
+                        </select>
+
+                        @error('tingkat_keparahan')
+                            <p class="text-red-600 text-sm mt-1">
+                                {{ $message }}
+                            </p>
+                        @enderror
+                    </div>
 
                     <button type="submit"
                             class="bg-green-600 text-white px-5 py-3 rounded-lg hover:bg-green-700">

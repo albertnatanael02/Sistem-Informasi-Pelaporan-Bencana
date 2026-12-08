@@ -43,9 +43,9 @@ class UpdateLaporanController extends Controller
         $laporan = Laporan::where('id_masyarakat', Auth::guard('masyarakat')->id())
             ->findOrFail($id_laporan);
 
-        // Validasi hanya field yang bisa diedit di form: deskripsi, tingkat_keparahan, waktu_kejadian
+        // Tingkat keparahan tidak dapat diubah masyarakat; hanya petugas
+        // yang menetapkannya saat proses verifikasi.
         $request->validate([
-            'tingkat_keparahan' => 'nullable|in:Rendah,Sedang,Tinggi',
             'waktu_kejadian' => 'required|date',
             'deskripsi' => 'required|string',
         ]);
@@ -54,7 +54,6 @@ class UpdateLaporanController extends Controller
             'deskripsi' => $request->deskripsi,
             'tanggal_kejadian' => date('Y-m-d', strtotime($request->waktu_kejadian)),
             'waktu_kejadian' => date('H:i:s', strtotime($request->waktu_kejadian)),
-            'tingkat_keparahan' => $request->filled('tingkat_keparahan') ? $request->tingkat_keparahan : $laporan->tingkat_keparahan,
         ]);
 
         return redirect()->route('laporan.saya')->with('success', 'Laporan berhasil diperbarui.');
