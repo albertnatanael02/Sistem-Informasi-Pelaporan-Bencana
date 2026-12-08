@@ -105,4 +105,4 @@
 
 </body>
 </html>
-<?php /**PATH C:\Semester 5\RPL\Sistem-Informasi-Pelaporan-Bencana\resources\views/petugas/verifikasi/verifikasi.blade.php ENDPATH**/ ?>
+<?php /**PATH C:\Users\alber\OneDrive\Dokumen\Kuliah\RPL\Sistem-Informasi-Pelaporan-Bencana\resources\views/petugas/verifikasi/verifikasi.blade.php ENDPATH**/ ?>
