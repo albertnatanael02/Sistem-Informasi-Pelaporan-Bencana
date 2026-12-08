@@ -105,16 +105,25 @@
                     <span id="nik-error" class="error-text"></span>
                 </div>
 
-                <!-- Jenis Bencana -->
+                <!-- Kategori Bencana -->
                 <div class="form-group">
-                    <label class="form-label" for="jenis_bencana">Jenis Bencana / Kejadian</label>
-                    <select id="jenis_bencana" name="jenis_bencana" class="form-control" required>
-                        <option value="">-- Pilih Jenis Bencana --</option>
-                        @foreach ($jenisBencana as $jenis)
-                            <option value="{{ $jenis->nama_bencana }}" data-mbg="{{ $jenis->jika_mbg ? '1' : '0' }}">
-                                {{ $jenis->nama_bencana === 'Keracunan MBG' ? 'Keracunan Makan Bergizi Gratis (MBG)' : $jenis->nama_bencana }}
+                    <label class="form-label" for="kategori_id">Kategori / Kelompok Bencana</label>
+                    <select id="kategori_id" name="kategori_id" class="form-control" required>
+                        <option value="">-- Pilih Kategori Bencana --</option>
+                        @foreach ($kategoriBencana as $kategori)
+                            <option value="{{ $kategori->id_kategori }}" {{ old('kategori_id') == $kategori->id_kategori ? 'selected' : '' }}>
+                                {{ $kategori->nama_kategori }}
                             </option>
                         @endforeach
+                    </select>
+                    <p class="form-card__subtitle" style="margin-top: 0.25rem;">Pilih kategori/kelompok terlebih dahulu untuk menampilkan jenis bencana.</p>
+                </div>
+
+                <!-- Jenis Bencana (difilter berdasarkan kategori) -->
+                <div class="form-group">
+                    <label class="form-label" for="jenis_bencana">Jenis Bencana / Kejadian</label>
+                    <select id="jenis_bencana" name="jenis_bencana" class="form-control" required disabled>
+                        <option value="">-- Pilih Kategori Bencana terlebih dahulu --</option>
                     </select>
                 </div>
 
@@ -210,7 +219,27 @@
         </div>
     </section>
 
-        <!-- Script JS -->
+    <script>
+        // Data kategori & jenis bencana untuk dropdown bertingkat.
+        window.kategoriBencanaData = @json($kategoriBencanaData);
+        window.oldKategoriId = @json(old('kategori_id'));
+        window.oldJenisBencana = @json(old('jenis_bencana'));
+
+        // URL endpoint dropdown wilayah bertingkat.
+        window.wilayahRoutes = {
+            kabupaten: @json(route('wilayah.kabupaten', ['provinsi' => '__ID__'])),
+            kecamatan: @json(route('wilayah.kecamatan', ['kabupaten' => '__ID__'])),
+            desa: @json(route('wilayah.desa', ['kecamatan' => '__ID__'])),
+        };
+
+        // Nilai lama agar pilihan wilayah tetap tersimpan saat validasi gagal.
+        window.wilayahOld = {
+            kabupaten: @json(old('kabupaten_kota_id')),
+            kecamatan: @json(old('kecamatan_id')),
+            desa: @json(old('desa_id')),
+        };
+    </script>
+    <!-- Script JS -->
     <script src="{{ asset('assets/js/masyarakat/buat-laporan.js') }}"></script>
 </body>
 </html>
