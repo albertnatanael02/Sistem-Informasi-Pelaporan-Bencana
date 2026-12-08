@@ -404,4 +404,4 @@
 
 </body>
 </html>
-<?php /**PATH C:\xampp\htdocs\admin_gabunganMasyarakat\Sistem-Informasi-Pelaporan-Bencana\resources\views/admin/pengguna/aturpengguna.blade.php ENDPATH**/ ?>
+<?php /**PATH C:\Users\alber\OneDrive\Dokumen\Kuliah\RPL\Sistem-Informasi-Pelaporan-Bencana\resources\views/admin/pengguna/aturpengguna.blade.php ENDPATH**/ ?>

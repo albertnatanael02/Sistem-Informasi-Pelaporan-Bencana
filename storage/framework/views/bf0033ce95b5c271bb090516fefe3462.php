@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -136,6 +136,8 @@
             <li><a href="<?php echo e(route('admin.petugas.index')); ?>" class="active"><i class="bi bi-person-badge"></i> Data Petugas</a></li>
             <li><a href="<?php echo e(url('/admin/pengguna')); ?>"><i class="bi bi-people"></i> Data Masyarakat (NIK)</a></li>
             <li><a href="<?php echo e(url('/admin/wilayah')); ?>"><i class="bi bi-geo-alt"></i> Data Wilayah</a></li>
+            <li><a href="<?php echo e(route('admin.jenis-bencana.index')); ?>"><i class="bi bi-exclamation-octagon"></i> Jenis Bencana</a></li>
+            <li><a href="<?php echo e(url('/admin/sekolah')); ?>"><i class="bi bi-building"></i> Data Sekolah</a></li>
             <li><a href="<?php echo e(route('riwayat.index')); ?>"><i class="bi bi-clock-history"></i> Riwayat Laporan</a></li>
         </ul>
     </div>
@@ -324,6 +326,7 @@
                                     </form>
 
                                     <!-- Tombol Edit Data & Wilayah -->
+                                    <!-- Tombol Edit Data & Wilayah -->
                                     <button type="button"
                                             class="btn btn-sm btn-outline-primary px-3 btn-edit-petugas"
                                             title="Edit Data & Wilayah"
@@ -339,6 +342,15 @@
                                             data-desa="<?php echo e($p->id_desa); ?>">
                                         <i class="bi bi-pencil-square me-1"></i> Edit
                                     </button>
+
+                                    <!-- Tombol Hapus Petugas -->
+                                    <form method="POST" action="<?php echo e(route('admin.petugas.destroy', $p->id_petugas)); ?>" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus permanen petugas <?php echo e($p->nama_petugas); ?> (<?php echo e($p->username); ?>)?');">
+                                        <?php echo csrf_field(); ?>
+                                        <?php echo method_field('DELETE'); ?>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger px-2" title="Hapus Petugas">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
                                 </td>
                             </tr>
                         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
@@ -582,4 +594,5 @@
 </script>
 
 </body>
-</html><?php /**PATH C:\Users\alber\OneDrive\Dokumen\Kuliah\RPL\Sistem-Informasi-Pelaporan-Bencana\resources\views/admin/petugas/index.blade.php ENDPATH**/ ?>
+</html>
+<?php /**PATH C:\Users\alber\OneDrive\Dokumen\Kuliah\RPL\Sistem-Informasi-Pelaporan-Bencana\resources\views/admin/petugas/index.blade.php ENDPATH**/ ?>

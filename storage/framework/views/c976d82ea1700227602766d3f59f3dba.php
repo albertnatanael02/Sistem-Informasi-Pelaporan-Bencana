@@ -300,4 +300,4 @@
 <script src="<?php echo e(asset('js/admin-jenis-bencana.js')); ?>"></script>
 </body>
 </html>
-<?php /**PATH C:\xampp\htdocs\admin_gabunganMasyarakat\Sistem-Informasi-Pelaporan-Bencana\resources\views/admin/jenis_bencana/index.blade.php ENDPATH**/ ?>
+<?php /**PATH C:\Users\alber\OneDrive\Dokumen\Kuliah\RPL\Sistem-Informasi-Pelaporan-Bencana\resources\views/admin/jenis_bencana/index.blade.php ENDPATH**/ ?>

@@ -32,4 +32,4 @@ unset($__defined_vars, $__key, $__value); ?>
     <span class="text-neutral-400 dark:text-neutral-600">// </span><?php echo e($message); ?>
 
 </div>
-<?php /**PATH C:\xampp\htdocs\admin_gabunganMasyarakat\Sistem-Informasi-Pelaporan-Bencana\vendor\laravel\framework\src\Illuminate\Foundation\resources\exceptions\renderer/components/empty-state.blade.php ENDPATH**/ ?>
+<?php /**PATH C:\Users\alber\OneDrive\Dokumen\Kuliah\RPL\Sistem-Informasi-Pelaporan-Bencana\vendor\laravel\framework\src\Illuminate\Foundation\resources\exceptions\renderer/components/empty-state.blade.php ENDPATH**/ ?>

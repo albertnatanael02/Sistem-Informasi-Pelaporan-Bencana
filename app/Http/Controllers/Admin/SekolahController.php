@@ -45,7 +45,9 @@ class SekolahController extends Controller
 
         $sekolahList = $query->orderBy('s.id_sekolah', 'desc')->paginate(15)->withQueryString();
 
+        // HANYA muat desa yang sudah memiliki data sekolah (untuk dropdown filter atas)
         $desaList = DB::table('desa_wilayah as d')
+            ->join('sekolah as s', 's.id_desa', '=', 'd.id_desa')
             ->join('kecamatan as k', 'd.id_kecamatan', '=', 'k.id_kecamatan')
             ->join('kabupaten_kota as kk', 'k.id_kabupaten_kota', '=', 'kk.id_kabupaten_kota')
             ->join('provinsi as p', 'kk.id_provinsi', '=', 'p.id_provinsi')
@@ -57,21 +59,61 @@ class SekolahController extends Controller
                 'kk.jenis_wilayah',
                 'p.nama_provinsi'
             )
-            ->orderBy('p.nama_provinsi')
-            ->orderBy('kk.nama_kabupaten_kota')
-            ->orderBy('k.nama_kecamatan')
+            ->distinct()
             ->orderBy('d.nama_desa')
             ->get();
+
+        // Muat daftar Provinsi saja (~38 baris) untuk dropdown berjenjang di modal Tambah/Edit
+        $provinsiList = DB::table('provinsi')->orderBy('nama_provinsi')->get();
 
         $totalSekolah = DB::table('sekolah')->count();
 
         return view('admin.sekolah.index', compact(
             'sekolahList',
             'desaList',
+            'provinsiList',
             'totalSekolah',
             'search',
             'idDesaFilter'
         ));
+    }
+
+    /**
+     * Endpoint AJAX ringan untuk dropdown wilayah berjenjang (Kabupaten -> Kecamatan -> Desa)
+     */
+    public function ajaxWilayah(Request $request)
+    {
+        $level = $request->query('level');
+        $parentId = (int) $request->query('parent_id');
+
+        if ($level === 'kabupaten') {
+            return response()->json(
+                DB::table('kabupaten_kota')
+                    ->where('id_provinsi', $parentId)
+                    ->orderBy('nama_kabupaten_kota')
+                    ->get(['id_kabupaten_kota', 'nama_kabupaten_kota', 'jenis_wilayah'])
+            );
+        }
+
+        if ($level === 'kecamatan') {
+            return response()->json(
+                DB::table('kecamatan')
+                    ->where('id_kabupaten_kota', $parentId)
+                    ->orderBy('nama_kecamatan')
+                    ->get(['id_kecamatan', 'nama_kecamatan'])
+            );
+        }
+
+        if ($level === 'desa') {
+            return response()->json(
+                DB::table('desa_wilayah')
+                    ->where('id_kecamatan', $parentId)
+                    ->orderBy('nama_desa')
+                    ->get(['id_desa', 'nama_desa'])
+            );
+        }
+
+        return response()->json([]);
     }
 
     public function store(Request $request)
@@ -138,7 +180,6 @@ class SekolahController extends Controller
 
         $callback = function () use ($sampleDesa) {
             $file = fopen('php://output', 'w');
-            // BOM UTF-8 agar rapi saat dibuka di Microsoft Excel
             fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
             fputcsv($file, ['id_desa', 'nama_sekolah', 'alamat_sekolah']);
 
@@ -164,7 +205,6 @@ class SekolahController extends Controller
 
         $path = $request->file('file_csv')->getRealPath();
         $rawContent = file_get_contents($path);
-        // Hapus UTF-8 BOM jika ada
         $rawContent = preg_replace('/^\xEF\xBB\xBF/', '', $rawContent);
         $lines = preg_split('/\r\n|\r|\n/', trim($rawContent));
 
@@ -173,7 +213,6 @@ class SekolahController extends Controller
                 ->with('error', 'File CSV kosong atau tidak memiliki baris data.');
         }
 
-        // Deteksi otomatis delimiter koma (,) atau titik koma (;)
         $delimiter = substr_count($lines[0], ';') > substr_count($lines[0], ',') ? ';' : ',';
         $headerRow = array_map(fn($h) => strtolower(trim($h)), str_getcsv($lines[0], $delimiter));
 
@@ -189,13 +228,8 @@ class SekolahController extends Controller
                 ->with('error', 'Header CSV tidak sesuai. Pastikan kolom wajib ada: id_desa (atau nama_desa), nama_sekolah, alamat_sekolah.');
         }
 
-        $validDesaIds = DB::table('desa_wilayah')->pluck('id_desa')->flip()->toArray();
-        $desaByName = DB::table('desa_wilayah')
-            ->select('id_desa', 'nama_desa')
-            ->get()
-            ->mapWithKeys(fn($item) => [strtolower(trim($item->nama_desa)) => $item->id_desa])
-            ->toArray();
-
+        // Cache lokal per baris CSV agar tidak memuat 83.000 desa sekaligus ke RAM
+        $desaCache = [];
         $inserted = 0;
         $skipped = 0;
         $errors = [];
@@ -216,18 +250,24 @@ class SekolahController extends Controller
                 continue;
             }
 
-            // Resolusi id_desa baik dari angka ID maupun nama desa
-            $idDesa = null;
-            if (is_numeric($desaVal) && isset($validDesaIds[(int) $desaVal])) {
-                $idDesa = (int) $desaVal;
-            } else {
-                $cleanDesaName = strtolower(preg_replace('/^(desa|kelurahan|kel\.?)\s+/i', '', $desaVal));
-                if (isset($desaByName[strtolower($desaVal)])) {
-                    $idDesa = $desaByName[strtolower($desaVal)];
-                } elseif (isset($desaByName[$cleanDesaName])) {
-                    $idDesa = $desaByName[$cleanDesaName];
+            $cacheKey = strtolower($desaVal);
+            if (!array_key_exists($cacheKey, $desaCache)) {
+                $idDesa = null;
+                if (is_numeric($desaVal)) {
+                    $found = DB::table('desa_wilayah')->where('id_desa', (int) $desaVal)->value('id_desa');
+                    $idDesa = $found ? (int) $found : null;
+                } else {
+                    $cleanName = trim(preg_replace('/^(desa|kelurahan|kel\.?)\s+/i', '', $desaVal));
+                    $found = DB::table('desa_wilayah')
+                        ->whereRaw('LOWER(nama_desa) = ?', [strtolower($desaVal)])
+                        ->orWhereRaw('LOWER(nama_desa) = ?', [strtolower($cleanName)])
+                        ->value('id_desa');
+                    $idDesa = $found ? (int) $found : null;
                 }
+                $desaCache[$cacheKey] = $idDesa;
             }
+
+            $idDesa = $desaCache[$cacheKey];
 
             if (!$idDesa) {
                 $skipped++;
@@ -235,7 +275,6 @@ class SekolahController extends Controller
                 continue;
             }
 
-            // Cegah duplikat sekolah yang sama persis di desa yang sama
             $exists = DB::table('sekolah')
                 ->where('id_desa', $idDesa)
                 ->whereRaw('LOWER(nama_sekolah) = ?', [strtolower($namaSekolah)])
