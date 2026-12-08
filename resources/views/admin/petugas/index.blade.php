@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -136,6 +136,8 @@
             <li><a href="{{ route('admin.petugas.index') }}" class="active"><i class="bi bi-person-badge"></i> Data Petugas</a></li>
             <li><a href="{{ url('/admin/pengguna') }}"><i class="bi bi-people"></i> Data Masyarakat (NIK)</a></li>
             <li><a href="{{ url('/admin/wilayah') }}"><i class="bi bi-geo-alt"></i> Data Wilayah</a></li>
+            <li><a href="{{ route('admin.jenis-bencana.index') }}"><i class="bi bi-exclamation-octagon"></i> Jenis Bencana</a></li>
+            <li><a href="{{ url('/admin/sekolah') }}"><i class="bi bi-building"></i> Data Sekolah</a></li>
             <li><a href="{{ route('riwayat.index') }}"><i class="bi bi-clock-history"></i> Riwayat Laporan</a></li>
         </ul>
     </div>
@@ -322,6 +324,7 @@
                                     </form>
 
                                     <!-- Tombol Edit Data & Wilayah -->
+                                    <!-- Tombol Edit Data & Wilayah -->
                                     <button type="button"
                                             class="btn btn-sm btn-outline-primary px-3 btn-edit-petugas"
                                             title="Edit Data & Wilayah"
@@ -337,6 +340,15 @@
                                             data-desa="{{ $p->id_desa }}">
                                         <i class="bi bi-pencil-square me-1"></i> Edit
                                     </button>
+
+                                    <!-- Tombol Hapus Petugas -->
+                                    <form method="POST" action="{{ route('admin.petugas.destroy', $p->id_petugas) }}" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus permanen petugas {{ $p->nama_petugas }} ({{ $p->username }})?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger px-2" title="Hapus Petugas">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
                                 </td>
                             </tr>
                         @empty

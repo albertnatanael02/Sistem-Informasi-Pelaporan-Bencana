@@ -159,6 +159,10 @@
                 </a>
             </li>
             <li>
+                <a href="{{ route('admin.jenis-bencana.index') }}"><i class="bi bi-exclamation-octagon"></i> Jenis Bencana</a></li>
+            <li>
+                <a href="{{ url('/admin/sekolah') }}"><i class="bi bi-building"></i> Data Sekolah</a></li>
+            <li>
                 <a href="{{ route('riwayat.index') }}">
                     <i class="bi bi-clock-history"></i> Riwayat Laporan
                 </a>
@@ -187,15 +191,22 @@
 <!-- Main Content -->
 <div class="main-wrapper">
     <header class="topbar">
-        <div class="d-flex align-items-center gap-3">
+        <button type="button"
+            class="btn btn-light border-0 bg-transparent d-flex align-items-center gap-3 text-start py-1 px-2 rounded-3"
+            data-bs-toggle="modal"
+            data-bs-target="#modalEditAdmin"
+            title="Klik untuk edit profil & password admin">
             <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center fw-bold" style="width: 40px; height: 40px;">
                 <i class="bi bi-person-fill fs-5"></i>
             </div>
             <div class="lh-sm">
-                <div class="fw-bold text-dark small">{{ session('nama') ?? auth()->user()->nama ?? 'Administrator' }}</div>
+                <div class="fw-bold text-dark small">
+                    {{ session('nama') ?? auth()->user()->nama_admin ?? 'Administrator' }}
+                    <i class="bi bi-pencil-fill text-muted ms-1" style="font-size: 0.65rem;"></i>
+                </div>
                 <div class="text-muted" style="font-size: 0.75rem;">Administrator Sistem</div>
             </div>
-        </div>
+        </button>
     </header>
 
     <main class="content-area">

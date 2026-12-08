@@ -11,6 +11,8 @@ use App\Http\Controllers\Admin\PetugasController;
 use App\Http\Controllers\Admin\PenggunaController;
 use App\Http\Controllers\Admin\WilayahController;
 use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\JenisBencanaController;
+use App\Http\Controllers\Admin\SekolahController;
 use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
 use App\Http\Controllers\Petugas\VerifikasiController;
 use App\Http\Controllers\Petugas\PenangananController;
@@ -110,6 +112,7 @@ Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function
     Route::put('/petugas/{id}', [PetugasController::class, 'update'])->name('petugas.update');
     Route::patch('/petugas/{id}/status', [PetugasController::class, 'toggleStatus'])->name('petugas.status');
     Route::patch('/petugas/{id}/reset-password', [PetugasController::class, 'resetPassword'])->name('petugas.reset');
+    Route::delete('/petugas/{id}', [PetugasController::class, 'destroy'])->name('petugas.destroy');
     Route::get('/ajax-wilayah', [PetugasController::class, 'ajaxWilayah'])->name('ajax.wilayah');
 });
 
@@ -119,6 +122,7 @@ Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function
     Route::post('/pengguna', [PenggunaController::class, 'store'])->name('masyarakat.store');
     Route::put('/pengguna/{id}', [PenggunaController::class, 'update'])->name('masyarakat.update');
     Route::patch('/pengguna/{id}/reset-password', [PenggunaController::class, 'resetPassword'])->name('masyarakat.reset');
+    Route::delete('/pengguna/{id}', [PenggunaController::class, 'destroy'])->name('masyarakat.destroy');
 });
 
 // Kelola Data Wilayah Administratif
@@ -130,7 +134,25 @@ Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function
     Route::post('/wilayah/desa', [WilayahController::class, 'storeDesa'])->name('wilayah.desa.store');
 });
 
-// Profil Admin
+// Update Profil Admin
 Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+});
+
+// Kelola Master Jenis Bencana
+Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/jenis-bencana', [JenisBencanaController::class, 'index'])->name('jenis-bencana.index');
+    Route::post('/jenis-bencana', [JenisBencanaController::class, 'store'])->name('jenis-bencana.store');
+    Route::put('/jenis-bencana/{id}', [JenisBencanaController::class, 'update'])->name('jenis-bencana.update');
+    Route::delete('/jenis-bencana/{id}', [JenisBencanaController::class, 'destroy'])->name('jenis-bencana.destroy');
+});
+
+// Kelola Master Data Sekolah & Import CSV
+Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/sekolah', [SekolahController::class, 'index'])->name('sekolah.index');
+    Route::post('/sekolah', [SekolahController::class, 'store'])->name('sekolah.store');
+    Route::put('/sekolah/{id}', [SekolahController::class, 'update'])->name('sekolah.update');
+    Route::delete('/sekolah/{id}', [SekolahController::class, 'destroy'])->name('sekolah.destroy');
+    Route::get('/sekolah/template-csv', [SekolahController::class, 'downloadTemplate'])->name('sekolah.template');
+    Route::post('/sekolah/import-csv', [SekolahController::class, 'importCsv'])->name('sekolah.import');
 });

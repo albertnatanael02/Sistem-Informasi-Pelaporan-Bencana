@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -136,6 +136,8 @@
             <li><a href="{{ route('admin.petugas.index') }}"><i class="bi bi-person-badge"></i> Data Petugas</a></li>
             <li><a href="{{ route('admin.masyarakat.index') }}" class="active"><i class="bi bi-people"></i> Data Masyarakat (NIK)</a></li>
             <li><a href="{{ url('/admin/wilayah') }}"><i class="bi bi-geo-alt"></i> Data Wilayah</a></li>
+            <li><a href="{{ route('admin.jenis-bencana.index') }}"><i class="bi bi-exclamation-octagon"></i> Jenis Bencana</a></li>
+            <li><a href="{{ url('/admin/sekolah') }}"><i class="bi bi-building"></i> Data Sekolah</a></li>
             <li><a href="{{ route('riwayat.index') }}"><i class="bi bi-clock-history"></i> Riwayat Laporan</a></li>
         </ul>
     </div>
@@ -278,6 +280,7 @@
                                         </form>
 
                                         <!-- Tombol Edit -->
+                                        <!-- Tombol Edit -->
                                         <button type="button"
                                             class="btn btn-sm btn-outline-primary btn-edit-user"
                                             title="Edit NIK / Nama"
@@ -288,6 +291,15 @@
                                             data-nama="{{ $u->nama_masyarakat }}">
                                             <i class="bi bi-pencil-square"></i>
                                         </button>
+
+                                        <!-- Tombol Hapus Masyarakat -->
+                                        <form method="POST" action="{{ route('admin.masyarakat.destroy', $u->id_masyarakat) }}" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus permanen akun warga {{ $u->nama_masyarakat }} ({{ $nik_display }})?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus Akun">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>
