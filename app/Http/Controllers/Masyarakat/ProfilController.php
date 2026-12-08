@@ -25,7 +25,9 @@ class ProfilController extends Controller
             'nik' => 'required|string|size:16',
             'no_hp' => 'nullable|string|max:20',
             'username' => 'required|string|max:100|unique:masyarakat,username,' . $masyarakat->id_masyarakat . ',id_masyarakat',
-            'password' => 'nullable|min:6',
+            'password' => 'nullable|min:8',
+        ], [
+            'password.min' => 'Kata sandi minimal 8 karakter.',
         ]);
 
         $masyarakat->nama_masyarakat = $request->nama_masyarakat;
