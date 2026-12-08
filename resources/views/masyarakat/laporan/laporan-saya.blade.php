@@ -126,6 +126,21 @@
         </div>
     </section>
 
+    <!-- Data laporan milik akun yang sedang login (sudah difilter di controller) -->
+    <script>
+        window.laporanSayaData = @json($laporans->map(function ($laporan) {
+            return [
+                'id' => $laporan->id_laporan,
+                'jenisBencana' => $laporan->jenisBencana->nama_bencana ?? 'Tidak Diketahui',
+                'lokasi' => $laporan->alamat_lokasi,
+                'desa' => $laporan->desa->nama_desa ?? 'Lokasi Tidak Terdata',
+                'statusVerifikasi' => $laporan->status_verifikasi,
+                'updateUrl' => $laporan->status_verifikasi !== 'Selesai'
+                    ? route('laporan.update.show', $laporan->id_laporan)
+                    : null,
+            ];
+        })->values());
+    </script>
     <!-- Script JS -->
     <script src="{{ asset('assets/js/masyarakat/laporan-saya.js') }}"></script>
 </body>
