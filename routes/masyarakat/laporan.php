@@ -14,6 +14,9 @@ Route::middleware(['auth:masyarakat'])->group(function () {
     // Rute UI Laporan Saya
     Route::get('/laporan/saya', [LaporanController::class, 'laporanSaya'])->name('laporan.saya');
 
+    // Detail laporan milik akun yang sedang login
+    Route::get('/laporan/saya/{id_laporan}', [LaporanController::class, 'detailLaporanSaya'])->name('laporan.saya.detail');
+
     // Data wilayah untuk dropdown bertingkat di form laporan
     Route::get('/wilayah/kabupaten/{provinsi}', [WilayahController::class, 'kabupaten'])->name('wilayah.kabupaten');
     Route::get('/wilayah/kecamatan/{kabupaten}', [WilayahController::class, 'kecamatan'])->name('wilayah.kecamatan');

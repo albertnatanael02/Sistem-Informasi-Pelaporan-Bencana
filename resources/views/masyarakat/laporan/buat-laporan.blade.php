@@ -181,7 +181,10 @@
                 <!-- Waktu Kejadian -->
                 <div class="form-group">
                     <label class="form-label" for="waktu_kejadian">Waktu Kejadian</label>
-                    <input type="datetime-local" id="waktu_kejadian" name="waktu_kejadian" class="form-control" required>
+                    <input type="datetime-local" id="waktu_kejadian" name="waktu_kejadian" class="form-control" max="{{ now()->format('Y-m-d\TH:i') }}" required>
+                    <p class="form-card__subtitle" style="margin-top: 0.25rem;">Waktu kejadian tidak boleh melebihi waktu saat ini.</p>
+                    <span id="waktu-kejadian-error" class="error-text"></span>
+                    <input type="hidden" id="timezone_offset" name="timezone_offset" value="">
                 </div>
 
                 <!-- Deskripsi Laporan -->

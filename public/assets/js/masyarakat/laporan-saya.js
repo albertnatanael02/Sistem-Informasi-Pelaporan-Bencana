@@ -42,9 +42,9 @@
         tdLokasi.className = 'cell-loc';
 
         const mapLink = document.createElement('a');
-        mapLink.href = '#';
+        mapLink.href = item.detailUrl || '#';
         mapLink.className = 'map-link-item';
-        mapLink.title = 'Buka di Google Maps';
+        mapLink.title = 'Lihat detail laporan';
 
         const mapIcon = document.createElement('i');
         mapIcon.className = 'fa-solid fa-map-location-dot text-sky';
@@ -78,6 +78,21 @@
         // Update
         const tdUpdate = document.createElement('td');
         tdUpdate.className = 'cell-update';
+
+        if (item.detailUrl) {
+            const detailLink = document.createElement('a');
+            detailLink.href = item.detailUrl;
+            detailLink.className = 'btn btn--outline btn--sm update-btn';
+            detailLink.style.marginRight = '0.35rem';
+
+            const detailIcon = document.createElement('i');
+            detailIcon.className = 'fa-solid fa-circle-info';
+            detailLink.appendChild(detailIcon);
+            detailLink.appendChild(document.createTextNode(' Detail'));
+
+            tdUpdate.appendChild(detailLink);
+        }
+
         if (item.updateUrl) {
             const updateLink = document.createElement('a');
             updateLink.href = item.updateUrl;

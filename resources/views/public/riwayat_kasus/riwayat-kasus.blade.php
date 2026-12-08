@@ -101,6 +101,7 @@
                                     <th>Jenis Bencana</th>
                                     <th>Lokasi / Sekolah</th>
                                     <th>Status</th>
+                                    <th>Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="report-table-body">

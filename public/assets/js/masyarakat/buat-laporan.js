@@ -6,6 +6,9 @@
     const jenisBencanaSelect = document.getElementById('jenis_bencana');
     const mbgGroup = document.getElementById('mbg-school-group');
     const fotoInput = document.getElementById('foto_bukti');
+    const waktuKejadianInput = document.getElementById('waktu_kejadian');
+    const timezoneOffsetInput = document.getElementById('timezone_offset');
+    const waktuKejadianError = document.getElementById('waktu-kejadian-error');
 
     /* ---------- Dropdown Wilayah Bertingkat ---------- */
     const provinsiSelect = document.getElementById('provinsi_id');
@@ -186,6 +189,37 @@
 
     jenisBencanaSelect.addEventListener('change', handleJenisBencanaChange);
 
+    // Batasi waktu kejadian maksimal waktu lokal saat ini.
+    function toLocalDatetimeValue(date) {
+        const pad = function (value) {
+            return String(value).padStart(2, '0');
+        };
+
+        return date.getFullYear()
+            + '-' + pad(date.getMonth() + 1)
+            + '-' + pad(date.getDate())
+            + 'T' + pad(date.getHours())
+            + ':' + pad(date.getMinutes());
+    }
+
+    function updateWaktuKejadianLimit() {
+        const now = new Date();
+
+        if (waktuKejadianInput) {
+            waktuKejadianInput.max = toLocalDatetimeValue(now);
+        }
+
+        if (timezoneOffsetInput) {
+            timezoneOffsetInput.value = String(now.getTimezoneOffset());
+        }
+    }
+
+    updateWaktuKejadianLimit();
+
+    if (waktuKejadianInput) {
+        waktuKejadianInput.addEventListener('focus', updateWaktuKejadianLimit);
+    }
+
     // Jika ada error validasi dari server, gulir otomatis ke kotak error.
     const errorBox = document.getElementById('laporan-errors');
     if (errorBox) {
@@ -195,6 +229,27 @@
     // Validasi saat submit form
     form.addEventListener('submit', function (e) {
         let isValid = true;
+
+        // Perbarui batas dan offset waktu sebelum validasi.
+        updateWaktuKejadianLimit();
+
+        // Validasi waktu kejadian tidak boleh melebihi waktu saat ini.
+        if (waktuKejadianInput && waktuKejadianInput.value) {
+            const waktuDipilih = new Date(waktuKejadianInput.value);
+
+            if (waktuDipilih.getTime() > Date.now()) {
+                waktuKejadianInput.parentElement.classList.add('error');
+                if (waktuKejadianError) {
+                    waktuKejadianError.textContent = 'Waktu kejadian tidak boleh melebihi waktu saat ini.';
+                }
+                isValid = false;
+            } else {
+                waktuKejadianInput.parentElement.classList.remove('error');
+                if (waktuKejadianError) {
+                    waktuKejadianError.textContent = '';
+                }
+            }
+        }
 
         // Validasi NIK (harus tepat 16 digit angka)
         const nikInput = document.getElementById('nik');

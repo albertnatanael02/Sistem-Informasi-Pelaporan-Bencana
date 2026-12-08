@@ -81,6 +81,29 @@ class LaporanController extends Controller
     }
 
     /**
+     * Menampilkan detail satu laporan milik masyarakat yang sedang login.
+     */
+    public function detailLaporanSaya($id_laporan)
+    {
+        $masyarakat = Auth::guard('masyarakat')->user();
+
+        $laporan = Laporan::with([
+            'jenisBencana.kategori',
+            'desa.kecamatan.kabupatenKota.provinsi',
+            'sekolah',
+            'fotoLaporan',
+            'penanganan.petugas',
+            'verifikasiLaporan.petugas',
+            'masyarakat',
+        ])
+        ->where('id_laporan', $id_laporan)
+        ->where('id_masyarakat', $masyarakat->id_masyarakat)
+        ->firstOrFail();
+
+        return view('masyarakat.laporan.detail-laporan', compact('laporan'));
+    }
+
+    /**
      * Menyimpan data laporan dari masyarakat ke database.
      */
     public function submitLaporan(Request $request)
@@ -144,6 +167,7 @@ class LaporanController extends Controller
             'desa_id' => 'required|integer|exists:desa_wilayah,id_desa',
             'wilayah' => 'required|string|max:255',
             'waktu_kejadian' => 'required|date',
+            'timezone_offset' => 'nullable|integer|between:-840,840',
             'deskripsi' => 'required|string',
             'foto_bukti' => 'required|file|image|mimes:jpeg,png,jpg,webp|max:10240', // Maks. 10 MB
         ], [
@@ -156,7 +180,43 @@ class LaporanController extends Controller
             'foto_bukti.image' => 'File harus berupa gambar.',
             'foto_bukti.max' => 'Ukuran foto bukti maksimal adalah 10 MB.',
             'foto_bukti.uploaded' => 'Gagal mengunggah foto. Periksa koneksi atau coba file yang lebih kecil (Maks. 10MB).',
+            'waktu_kejadian.date' => 'Format waktu kejadian tidak valid.',
         ]);
+
+        // Pastikan waktu kejadian tidak melewati waktu saat ini.
+        // timezone_offset dikirim browser dalam menit (UTC - waktu lokal).
+        $validator->after(function ($validator) use ($request) {
+            if ($validator->errors()->has('waktu_kejadian') || !$request->filled('waktu_kejadian')) {
+                return;
+            }
+
+            try {
+                $offset = $request->filled('timezone_offset')
+                    ? (int) $request->input('timezone_offset')
+                    : null;
+
+                $waktuKejadian = Carbon::parse(
+                    $request->input('waktu_kejadian'),
+                    $offset !== null ? 'UTC' : config('app.timezone')
+                );
+
+                if ($offset !== null) {
+                    // Ubah waktu lokal browser menjadi UTC agar bisa dibandingkan dengan now().
+                    $waktuKejadian->addMinutes($offset);
+                } else {
+                    $waktuKejadian->utc();
+                }
+
+                if ($waktuKejadian->gt(now())) {
+                    $validator->errors()->add(
+                        'waktu_kejadian',
+                        'Waktu kejadian tidak boleh melebihi waktu saat ini.'
+                    );
+                }
+            } catch (\Throwable $e) {
+                // Format tanggal tidak valid sudah ditangani oleh rule date.
+            }
+        });
 
         if ($validator->fails()) {
             $uploaded = $request->files->get('foto_bukti');
