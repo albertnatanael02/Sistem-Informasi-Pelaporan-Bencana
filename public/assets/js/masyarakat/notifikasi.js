@@ -1,12 +1,12 @@
 (function () {
     'use strict';
 
-   
+    // Tab Filter Logic
     const tabAll = document.getElementById('tabAll');
     const tabUnread = document.getElementById('tabUnread');
     const unreadCountEl = document.getElementById('count');
 
-    // Data Dummy
+    // Dummy unread count
     let unreadCount = 2;
 
     function filterItems(type) {
@@ -37,7 +37,7 @@
         });
     }
 
-   
+    // Update unread count display
     function updateCountDisplay() {
         if (unreadCountEl) {
             unreadCountEl.textContent = unreadCount;
@@ -46,7 +46,7 @@
 
     updateCountDisplay();
 
-  
+    // Item Selection - Show Detail Panel
     const detailPanel = document.getElementById('detail');
     const detailChip = document.getElementById('detail-chip');
     const detailTitle = document.getElementById('detail-title');
@@ -62,41 +62,40 @@
             const details = this.getAttribute('data-details');
             const reason = this.getAttribute('data-reason');
 
-            
+            // Update detail panel
             detailChip.textContent = chipClass ? chipClass.charAt(0).toUpperCase() + chipClass.slice(1) : 'Info';
             detailChip.className = 'chip chip-' + (chipClass || 'default');
             detailTitle.textContent = title || '';
             detailTime.textContent = time || '';
             detailText.textContent = details || '';
 
-            // Handle reason
-            const existingReason = detailPanel.querySelector('.detail-reason');
-            if (existingReason) existingReason.remove();
-
             if (reason) {
-                const reasonEl = document.createElement('p');
-                reasonEl.className = 'detail-reason';
-                reasonEl.style.color = 'var(--slate-500)';
-                reasonEl.style.fontSize = '0.875rem';
-                reasonEl.style.marginTop = '0.5rem';
-                reasonEl.textContent = reason;
-                detailText.parentNode.insertBefore(reasonEl, detailPanel.querySelector('.btn'));
+                const existingReason = detailPanel.querySelector('.detail-reason');
+                if (!existingReason) {
+                    const reasonEl = document.createElement('p');
+                    reasonEl.className = 'detail-reason';
+                    reasonEl.style.color = 'var(--slate-500)';
+                    reasonEl.style.fontSize = '0.875rem';
+                    reasonEl.style.marginTop = '0.5rem';
+                    reasonEl.textContent = reason;
+                    detailText.parentNode.insertBefore(reasonEl, detailPanel.querySelector('.btn'));
+                }
             }
 
-            
+            // Mark as read
             if (item.classList.contains('item-unread')) {
                 item.classList.remove('item-unread');
                 unreadCount = Math.max(0, unreadCount - 1);
                 updateCountDisplay();
             }
 
-            
+            // Show detail panel
             detailPanel.classList.add('active');
             document.body.classList.add('detail-open');
         });
     });
 
-   
+    // Close Detail Panel
     if (detailClose) {
         detailClose.addEventListener('click', function() {
             detailPanel.classList.remove('active');
@@ -104,12 +103,33 @@
         });
     }
 
-   
+        // Close on outside click
     document.addEventListener('click', function(e) {
-        if (detailPanel.classList.contains('active') && !detailPanel.contains(e.target) && !e.target.closest('.item')) {
+        if (detailPanel.classList.contains('active') && !detailPanel.contains(e.target) && !e.target.classList.contains('item')) {
             detailPanel.classList.remove('active');
             document.body.classList.remove('detail-open');
         }
     });
 
-})();
+    // Dropdown toggle logic
+    window.toggleDropdown = function(event) {
+        if (event) {
+            event.stopPropagation();
+        }
+        const menu = document.getElementById('accountDropdown');
+        if (menu) {
+            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+        }
+    };
+
+    window.addEventListener('click', function(event) {
+        const menu = document.getElementById('accountDropdown');
+        const toggle = document.querySelector('.dropdown-toggle');
+        if (menu && menu.style.display === 'block') {
+            if (toggle && !toggle.contains(event.target) && !menu.contains(event.target)) {
+                menu.style.display = 'none';
+            }
+        }
+    });
+
+})();;

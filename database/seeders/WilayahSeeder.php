@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\DesaWilayah;
+use App\Models\Sekolah;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -89,17 +91,41 @@ class WilayahSeeder extends Seeder
             fclose($h);
         }
 
-        // Sinkronkan auto-increment sequence PostgreSQL agar tambah manual tetap aman
+        // 5. SEKOLAH (Diambil dari branch Testing, dicocokkan dengan desa hasil impor CSV)
+        $desaSample = DesaWilayah::where('nama_desa', 'ILIKE', '%Citeureup%')->first()
+            ?? DesaWilayah::first();
+
+        if ($desaSample) {
+            $sekolahList = [
+                'SDN Lengkong 01',
+                'SMPN 1 Dayeuhkolot',
+                'SDN Cisalak 01',
+                'SMPN 5 Kota Bandung',
+            ];
+
+            foreach ($sekolahList as $nama) {
+                Sekolah::updateOrCreate(
+                    [
+                        'id_desa'      => $desaSample->id_desa,
+                        'nama_sekolah' => $nama,
+                    ],
+                    ['alamat_sekolah' => 'Jl. Contoh No. 1, ' . $nama]
+                );
+            }
+        }
+
+        // 6. Sinkronkan auto-increment sequence PostgreSQL agar tambah manual tetap aman
         $tables = [
             ['provinsi', 'id_provinsi'],
             ['kabupaten_kota', 'id_kabupaten_kota'],
             ['kecamatan', 'id_kecamatan'],
             ['desa_wilayah', 'id_desa'],
+            ['sekolah', 'id_sekolah'],
         ];
         foreach ($tables as [$table, $pk]) {
             DB::statement("SELECT setval(pg_get_serial_sequence('{$table}', '{$pk}'), COALESCE((SELECT MAX({$pk}) FROM {$table}), 1))");
         }
 
-        $this->command->info('Selesai! Seluruh data wilayah berhasil masuk ke database.');
+        $this->command->info('Selesai! Seluruh data wilayah dan sekolah berhasil masuk ke database.');
     }
 }

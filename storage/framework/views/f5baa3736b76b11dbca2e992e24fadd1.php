@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Saya</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- CSS Utama -->
+    <link rel="stylesheet" href="<?php echo e(asset('assets/css/masyarakat/laporan-saya.css')); ?>">
+</head>
+<body>
+    <!-- NAVBAR -->
+    <header class="navbar">
+        <div class="container navbar__inner">
+            <a href="/" class="brand">
+                <div class="brand__icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div>
+                    <span class="brand__name">SIPB</span>
+                    <span class="brand__tagline">Sistem Informasi Pelaporan Bencana</span>
+                </div>
+            </a>
+
+            <nav class="navbar__menu">
+                <a href="/">Beranda</a>
+                <a href="/#pengumuman">Pengumumann</a>
+                <a href="/#laporan-terkini">Riwayat Kasus</a>
+            </nav>
+
+            <div class="navbar__actions">
+                <?php if(Auth::guard('masyarakat')->check()): ?>
+                    <!-- Aktif jika Masyarakat berhasil Login -->
+                    <div class="dropdown">
+                        <!-- Mengganti Login menjadi button dengan Username pengguna  -->
+                        <button class="btn btn--outline btn--sm dropdown-toggle" onclick="toggleDropdown(event)">
+                            <i class="fa-solid fa-user"></i> <?php echo e(Auth::guard('masyarakat')->user()->nama_masyarakat ?? Auth::guard('masyarakat')->user()->username); ?> <i class="fa-solid fa-chevron-down" style="margin-left: 0.25rem;"></i>
+                        </button>
+                        <div class="dropdown-menu" id="accountDropdown">
+                            <a href="<?php echo e(route('profil.index')); ?>" class="dropdown-item">
+                                <i class="fa-solid fa-user"></i> Profil
+                            </a>
+                            <a href="<?php echo e(route('laporan.saya')); ?>" class="dropdown-item">
+                                <i>Laporan Saya</i>
+                            </a>
+                            <a href="<?php echo e(route('notifikasi.index')); ?>" class="dropdown-item notifikasi">
+                                <i>Notifikasi</i>
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <form action="<?php echo e(route('logout')); ?>" method="POST" style="display: inline;">
+                                <?php echo csrf_field(); ?>
+                                <button type="submit" class="dropdown-item logout-btn">
+                                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                <?php else: ?>
+                    <a href="<?php echo e(route('login')); ?>" class="btn btn--outline btn--sm">
+                        <i class="fa-solid fa-right-to-bracket"></i> Login
+                    </a>
+                <?php endif; ?>
+            </div>
+        </div>
+    </header>
+
+    <!-- Laporan Saya -->
+    <section class="laporan-saya">
+        <h1>Laporan Kamu</h1>
+
+        <!-- Search Bar -->
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="search-input" class="search-input" placeholder="Cari berdasarkan jenis bencana atau lokasi...">
+        </div>
+
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Jenis Bencana</th>
+                        <th>Lokasi / Sekolah</th>
+                        <th>Status</th>
+                        <th>Update</th>
+                    </tr>
+                </thead>
+                <tbody id="table-laporan-saya">
+                    <?php if($laporans->isEmpty()): ?>
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--slate-500); padding: 2rem;">
+                                Laporan kamu belum ada.
+                            </td>
+                        </tr>
+                    <?php else: ?>
+                        <?php $__currentLoopData = $laporans; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $laporan): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                            <tr>
+                                <td class="cell-no"><?php echo e($index + 1); ?></td>
+                                <td class="cell-type"><?php echo e($laporan->jenisBencana->nama_bencana ?? 'Tidak Diketahui'); ?></td>
+                                <td class="cell-loc">
+                                    <a href="#" class="map-link-item" title="Buka di Google Maps">
+                                        <i class="fa-solid fa-map-location-dot text-sky" style="margin-right: 4px;"></i>
+                                        <strong><?php echo e($laporan->alamat_lokasi); ?></strong>
+                                    </a>
+                                    <div style="font-size: 0.75rem; color: var(--slate-600); margin-top: 0.125rem;"><?php echo e($laporan->desa->nama_desa ?? 'Lokasi Tidak Terdata'); ?></div>
+                                </td>
+                                <td class="cell-status">
+                                    <span class="badge <?php echo e($laporan->status_verifikasi === 'Selesai' ? 'badge--success' : 'badge--warning'); ?> <?php echo e($laporan->status_verifikasi === 'Ditolak' ? 'badge--danger' : ''); ?>"><?php echo e($laporan->status_verifikasi); ?></span>
+                                </td>
+                                <td class="cell-update">
+                                    <?php if(!in_array($laporan->status_verifikasi, ['Selesai'])): ?>
+                                        <a href="<?php echo e(route('laporan.update.show', $laporan->id_laporan)); ?>" class="btn btn--outline btn--sm update-btn"><i class="fa-solid fa-pencil"></i> Update</a>
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="pagination-wrap" id="pagination-container">
+            <button id="prev-btn" class="btn btn--outline btn--sm"><i class="fa-solid fa-chevron-left"></i></button>
+            <span id="page-info" style="font-size: 0.875rem; font-weight: 600;">Halaman 1 dari 1</span>
+            <button id="next-btn" class="btn btn--outline btn--sm"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+    </section>
+
+    <!-- Script JS -->
+    <script src="<?php echo e(asset('assets/js/masyarakat/laporan-saya.js')); ?>"></script>
+</body>
+</html><?php /**PATH C:\Users\alber\OneDrive\Dokumen\Kuliah\RPL\Sistem-Informasi-Pelaporan-Bencana\resources\views/masyarakat/laporan/laporan-saya.blade.php ENDPATH**/ ?>

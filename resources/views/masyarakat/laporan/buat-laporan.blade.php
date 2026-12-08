@@ -28,34 +28,82 @@
             </nav>
 
             <div class="navbar__actions">
-                <a href="#" class="btn btn--outline btn--sm">
-                    <i class="fa-solid fa-user"></i> test123
-                </a>
+
+                @if (Auth::guard('masyarakat')->check())
+                    <!-- Aktif jika Masyarakat berhasil Login -->
+                    <div class="dropdown">
+                        <!-- Mengganti Login menjadi button dengan Username pengguna  -->
+                        <button class="btn btn--outline btn--sm dropdown-toggle" onclick="toggleDropdown(event)">
+                            <i class="fa-solid fa-user"></i> {{ Auth::guard('masyarakat')->user()->nama_masyarakat ?? Auth::guard('masyarakat')->user()->username }} <i class="fa-solid fa-chevron-down" style="margin-left: 0.25rem;"></i>
+                        </button>
+                        <div class="dropdown-menu" id="accountDropdown">
+                            <a href="#" class="dropdown-item">
+                                <i class="fa-solid fa-user"></i> Profil
+                            </a>
+                            <a href="{{ route('laporan.saya') }}" class="dropdown-item laporan-saya">
+                                <i>Laporan Saya</i>
+                            </a>
+                            <a href="{{ route('notifikasi.index') }}" class="dropdown-item notifikasi">
+                                <i>Notifikasi</i>
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <form action="{{ route('logout') }}" method="POST" style="display: inline;">
+                                @csrf
+                                <button type="submit" class="dropdown-item logout-btn">
+                                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn--outline btn--sm">
+                        <i class="fa-solid fa-right-to-bracket"></i> Login
+                    </a>
+                @endif
             </div>
         </div>
     </header>
 
-    <!-- FORM BUAT LAPORAN -->
-    <section class="buat-laporan-section container">
+    <!-- Notifikasi berhasil (muncul setelah submit / redirect sukses) -->
+    <p class="laporan-berhasil {{ session('success') ? 'is-visible' : '' }}">
+        <i class="fa-solid fa-circle-check"></i> Laporan sedang di proses
+    </p>
+
+    <p class="laporan-duplikat">Laporan bencana serupa sudah ada dan sedang ditangani oleh petugas.</p>
+
+    @if($errors->any())
+        <div id="laporan-errors" style="background: #fee2e2; color: #dc2626; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+            @if($errors->has('duplikat'))
+                <p class="laporan-duplikat" style="margin: 0; font-weight: bold;">{{ $errors->first('duplikat') }}</p>
+            @else
+                <ul style="margin: 0; padding-left: 1.5rem;">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+    @endif
+
         <div class="form-card">
             <div class="form-card__header">
                 <h1 class="form-card__title"><i class="fa-solid fa-pen-to-square text-red-dark"></i> Buat Laporan Darurat</h1>
                 <p class="form-card__subtitle">Laporkan kejadian bencana atau darurat secara akurat. Tanpa wajib akun.</p>
             </div>
 
-            <form id="form-laporan" action="#" method="POST" enctype="multipart/form-data">
+            <form id="form-laporan" action="{{ route('laporan.submit') }}" method="POST" enctype="multipart/form-data">
               
                 @csrf
 
                 <!-- Identitas Pelapor -->
                 <div class="form-group">
                     <label class="form-label" for="nama">Nama Lengkap Pelapor</label>
-                    <input type="text" id="nama" name="nama" class="form-control" placeholder="Masukkan nama lengkap Anda..." required>
+                    <input type="text" id="nama" name="nama" class="form-control" placeholder="Masukkan nama lengkap Anda..." value="{{ Auth::guard('masyarakat')->user()->nama_masyarakat ?? '' }}" required>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label" for="nik">Nomor Induk Kependudukan (NIK)</label>
-                    <input type="text" id="nik" name="nik" class="form-control" placeholder="Masukkan 16 digit NIK Anda..." maxlength="16" required>
+                    <input type="text" id="nik" name="nik" class="form-control" placeholder="Masukkan 16 digit NIK Anda..." maxlength="16" value="{{ Auth::guard('masyarakat')->user()->nik ?? '' }}" required>
                     <span id="nik-error" class="error-text"></span>
                 </div>
 
@@ -64,12 +112,11 @@
                     <label class="form-label" for="jenis_bencana">Jenis Bencana / Kejadian</label>
                     <select id="jenis_bencana" name="jenis_bencana" class="form-control" required>
                         <option value="">-- Pilih Jenis Bencana --</option>
-                        <option value="banjir">Banjir</option>
-                        <option value="longsor">Tanah Longsor</option>
-                        <option value="kebakaran">Kebakaran (Pemukiman / Hutan)</option>
-                        <option value="pohon-tumbang">Pohon Tumbang</option>
-                        <option value="keracunan-mbg">Keracunan Makan Bergizi Gratis (MBG)</option>
-                        <option value="lainnya">Kejadian Darurat Lainnya</option>
+                        @foreach ($jenisBencana as $jenis)
+                            <option value="{{ $jenis->nama_bencana }}" data-mbg="{{ $jenis->jika_mbg ? '1' : '0' }}">
+                                {{ $jenis->nama_bencana === 'Keracunan MBG' ? 'Keracunan Makan Bergizi Gratis (MBG)' : $jenis->nama_bencana }}
+                            </option>
+                        @endforeach
                     </select>
                 </div>
 
@@ -78,17 +125,61 @@
                     <label class="form-label" for="sekolah">Sekolah Terkait (Kasus MBG)</label>
                     <select id="sekolah" name="sekolah_id" class="form-control">
                         <option value="">-- Pilih Sekolah --</option>
-                        <option value="sdn-lengkong-01">SDN Lengkong 01 - Kec. Bojongsoang</option>
-                        <option value="smpn-1-dayeuhkolot">SMPN 1 Dayeuhkolot - Kab. Bandung</option>
-                        <option value="sdn-cisalak-01">SDN Cisalak 01 - Cimahi</option>
-                        <option value="smpn-5-bandung">SMPN 5 Kota Bandung</option>
+                        @foreach ($sekolahs as $sekolah)
+                            <option value="{{ $sekolah->id_sekolah }}">{{ $sekolah->nama_sekolah }}</option>
+                        @endforeach
                     </select>
                 </div>
 
-                <!-- Wilayah / Lokasi Kejadian -->
+                <!-- Wilayah Administratif -->
                 <div class="form-group">
-                    <label class="form-label" for="wilayah">Wilayah / Lokasi Kejadian</label>
-                    <input type="text" id="wilayah" name="wilayah" class="form-control" placeholder="Contoh: Kp. Cikopo, Desa Citeureup, Kec. Dayeuhkolot" required>
+                    <label class="form-label" for="provinsi_id">Provinsi</label>
+                    <select id="provinsi_id" name="provinsi_id" class="form-control" required>
+                        <option value="">-- Pilih Provinsi --</option>
+                        @foreach ($provinsis as $provinsi)
+                            <option value="{{ $provinsi->id_provinsi }}" {{ old('provinsi_id') == $provinsi->id_provinsi ? 'selected' : '' }}>
+                                {{ $provinsi->nama_provinsi }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="kabupaten_kota_id">Kabupaten / Kota</label>
+                    <select id="kabupaten_kota_id" name="kabupaten_kota_id" class="form-control" required>
+                        <option value="">-- Pilih Provinsi terlebih dahulu --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="kecamatan_id">Kecamatan</label>
+                    <select id="kecamatan_id" name="kecamatan_id" class="form-control" required>
+                        <option value="">-- Pilih Kabupaten/Kota terlebih dahulu --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="desa_id">Desa / Kelurahan</label>
+                    <select id="desa_id" name="desa_id" class="form-control" required>
+                        <option value="">-- Pilih Kecamatan terlebih dahulu --</option>
+                    </select>
+                </div>
+
+                <!-- Alamat detail -->
+                <div class="form-group">
+                    <label class="form-label" for="wilayah">Alamat Detail Kejadian</label>
+                    <input type="text" id="wilayah" name="wilayah" class="form-control" placeholder="Contoh: Kp. Cikopo RT 02/RW 05, dekat jembatan" value="{{ old('wilayah') }}" required>
+                </div>
+
+                <!-- Tingkat Keparahan -->
+                <div class="form-group">
+                    <label class="form-label" for="tingkat_keparahan">Tingkat Keparahan</label>
+                    <select id="tingkat_keparahan" name="tingkat_keparahan" class="form-control">
+                        <option value="">-- Pilih (opsional) --</option>
+                        <option value="Rendah" {{ old('tingkat_keparahan') === 'Rendah' ? 'selected' : '' }}>Rendah</option>
+                        <option value="Sedang" {{ old('tingkat_keparahan', 'Sedang') === 'Sedang' ? 'selected' : '' }}>Sedang</option>
+                        <option value="Tinggi" {{ old('tingkat_keparahan') === 'Tinggi' ? 'selected' : '' }}>Tinggi</option>
+                    </select>
                 </div>
 
                 <!-- Waktu Kejadian -->
@@ -106,8 +197,8 @@
                 <!-- Unggah Foto Bukti -->
                 <div class="form-group">
                     <label class="form-label" for="foto_bukti">Unggah Foto Bukti Kejadian</label>
-                    <input type="file" id="foto_bukti" name="foto_bukti" class="form-control" accept="image/png, image/jpeg, image/jpg" required>
-                    <p class="form-card__subtitle" style="margin-top: 0.25rem;">Format didukung: JPG, JPEG, PNG. Ukuran maksimal: 5 MB.</p>
+                    <input type="file" id="foto_bukti" name="foto_bukti" class="form-control" accept="image/png, image/jpeg, image/jpg, image/webp" required>
+                    <p class="form-card__subtitle" style="margin-top: 0.25rem;">Format didukung: JPG, JPEG, PNG, WEBP. Ukuran maksimal: 10 MB.</p>
                     <span id="foto-error" class="error-text"></span>
                 </div>
 
@@ -121,7 +212,7 @@
         </div>
     </section>
 
-    <!-- Script JS -->
+        <!-- Script JS -->
     <script src="{{ asset('assets/js/masyarakat/buat-laporan.js') }}"></script>
 </body>
 </html>

@@ -14,7 +14,7 @@
     <!-- NAVBAR -->
     <header class="navbar">
         <div class="container navbar__inner">
-            <a href="/" class="brand">
+            <a href="{{ route('home') }}" class="brand">
                 <div class="brand__icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
                 <div>
                     <span class="brand__name">SIPB</span>
@@ -23,19 +23,49 @@
             </a>
 
             <nav class="navbar__menu">
-                <a href="/" class="active">Beranda</a>
-                <a href="#pengumuman">Pengumuman</a>
-                <a href="#laporan-terkini">Riwayat Kasus</a>
+                <a href="{{ route('home') }}" class="active">Beranda</a>
+                <a href="{{ route('pengumuman.index') }}">Pengumuman</a>
+                <a href="{{ route('riwayat.index') }}">Riwayat Kasus</a>
             </nav>
 
             <div class="navbar__actions">
-                <a href="#" class="btn btn--danger btn--sm">
+                <a href="{{ Auth::guard('masyarakat')->check() ? route('laporan.buat') : route('login') }}" class="btn btn--danger btn--sm">
                     <i class="fa-solid fa-bullhorn"></i> Lapor Bencana
                 </a>
-                <a href="/login" class="btn btn--outline btn--sm">
-                    <i class="fa-solid fa-right-to-bracket"></i>
-                    Login
-                </a>
+
+                @if (Auth::guard('masyarakat')->check())
+                    <!-- Aktif jika Masyarakat berhasil Login -->
+                    <div class="dropdown">
+                        <!-- Mengganti Login menjadi button dengan Username pengguna  -->
+                        <button class="btn btn--outline btn--sm dropdown-toggle" onclick="toggleDropdown(event)">
+                            <i class="fa-solid fa-user"></i> {{ Auth::guard('masyarakat')->user()->nama_masyarakat ?? Auth::guard('masyarakat')->user()->username }} <i class="fa-solid fa-chevron-down" style="margin-left: 0.25rem;"></i>
+                        </button>
+                        <div class="dropdown-menu" id="accountDropdown">
+                            <a href="{{ route('profil.index') }}" class="dropdown-item">
+                                <i class="fa-solid fa-user"></i> Profil
+                            </a>
+                            <a href="{{ route('laporan.saya') }}" class="dropdown-item laporan-saya">
+                                <i>Laporan Saya</i>
+                            </a>
+                            <a href="{{ route('notifikasi.index') }}" class="dropdown-item notifikasi">
+                                <i>Notifikasi</i>
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <form action="{{ route('logout') }}" method="POST" style="display: inline;">
+                                @csrf
+                                <button type="submit" class="dropdown-item logout-btn">
+                                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @else
+                    <!-- Di non aktifkan jika berhasil login -->
+                    <a href="{{ route('login') }}" class="btn btn--outline btn--sm">
+                        <i class="fa-solid fa-right-to-bracket"></i> Login
+                    </a>
+                @endif
+            </div>
             </div>
         </div>
     </header>
@@ -54,7 +84,7 @@
                     <strong>Keracunan Makan Bergizi Gratis (MBG)</strong> di lingkungan sekolah.
                 </p>
                 <div class="hero__actions">
-                    <a href="#" class="btn btn--danger btn--lg">
+                    <a href="{{ Auth::guard('masyarakat')->check() ? route('laporan.buat') : route('login') }}" class="btn btn--danger btn--lg">
                         <i class="fa-solid fa-pen-to-square"></i> Buat Laporan Sekarang
                     </a>
                 </div>
@@ -98,28 +128,26 @@
                     </div>
 
                     <div class="alert-list">
-                        <div class="alert-item">
-                            <div class="alert-item__meta">
-                                <span class="tag tag--red">Keracunan MBG</span>
-                                <span class="muted">18 Nov 2026 • 01:30 WIB</span>
+                        @forelse ($pengumuman as $item)
+                            <div class="alert-item">
+                                <div class="alert-item__meta">
+                                    <span class="tag {{ $item['tag'] }}">{{ $item['tagText'] }}</span>
+                                    <span class="muted">{{ $item['waktu'] }}</span>
+                                </div>
+                                <h3>{{ $item['judul'] }}</h3>
+                                <p>{{ $item['deskripsi'] }}</p>
+                                <div class="alert-item__loc">
+                                    <i class="fa-solid fa-location-dot {{ $item['tag'] === 'tag--blue' ? 'text-blue' : 'text-red-dark' }}"></i> {{ $item['lokasi'] }}
+                                </div>
                             </div>
-                            <h3>Penanganan Darurat Siswa SDN Lengkong 01</h3>
-                            <p>Tim medis Puskesmas Bojongsoang dan BPBD telah berada di lokasi. Distribusi paket MBG batch pagi dihentikan sementara untuk uji sampel.</p>
-                            <div class="alert-item__loc"><i class="fa-solid fa-location-dot text-red-dark"></i> Desa Lengkong, Kec. Bojongsoang</div>
-                        </div>
-
-                        <div class="alert-item">
-                            <div class="alert-item__meta">
-                                <span class="tag tag--blue">Banjir</span>
-                                <span class="muted">17 Nov 2026 • 19:15 WIB</span>
-                            </div>
-                            <h3>Siaga Luapan Sungai Citarum (Dayeuhkolot)</h3>
-                            <p>Masyarakat di sekitar Desa Citeureup diimbau mengamankan dokumen penting dan kendaraan ke titik evakuasi Balai Desa.</p>
-                            <div class="alert-item__loc"><i class="fa-solid fa-location-dot text-blue"></i> Desa Citeureup, Kec. Dayeuhkolot</div>
-                        </div>
+                        @empty
+                            <p class="muted" style="text-align: center; padding: 1.5rem 0;">
+                                Belum ada pengumuman. Pengumuman muncul dari laporan yang sudah disetujui dan sedang ditangani.
+                            </p>
+                        @endforelse
                     </div>
 
-                    <a href="#" class="btn btn--amber btn--block btn--xs">Lihat Semua Pengumuman</a>
+                    <a href="{{ route('pengumuman.index') }}" class="btn btn--amber btn--block btn--xs">Lihat Semua Pengumuman</a>
                 </div>
             </aside>
 
@@ -129,9 +157,8 @@
                     <div class="report-header">
                         <div>
                             <h2 class="card__title"><i class="fa-solid fa-list-check text-red-dark"></i> Laporan Terkini Terverifikasi</h2>
-                            <p class="card__subtitle">Identitas pelapor (NIK &amp; Nama) disembunyikan demi perlindungan privasi.</p>
                         </div>
-                        <a href="#" class="link-more">
+                        <a href="{{ route('riwayat.index') }}" class="link-more">
                             Riwayat Kasus Lengkap <i class="fa-solid fa-arrow-right"></i>
                         </a>
                     </div>
@@ -160,7 +187,7 @@
                                     <th>Status</th>
                                 </tr>
                             </thead>
-                            <tbody id="report-table-body">
+                            <tbody id="report-table-body" data-laporan="{{ json_encode($laporanTerkini) }}">
                                 <!-- Data akan diisi oleh JS -->
                             </tbody>
                         </table>

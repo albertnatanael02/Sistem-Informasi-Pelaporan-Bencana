@@ -28,9 +28,37 @@
             </nav>
 
             <div class="navbar__actions">
-                <a href="#" class="btn btn--outline btn--sm">
-                    <i class="fa-solid fa-user"></i> Akun
-                </a>
+                @if (Auth::guard('masyarakat')->check())
+                                    <!-- Aktif jika Masyarakat berhasil Login -->
+                    <div class="dropdown">
+                        <!-- Mengganti Login menjadi button dengan Username pengguna  -->
+                        <button class="btn btn--outline btn--sm dropdown-toggle" onclick="toggleDropdown(event)">
+                            <i class="fa-solid fa-user"></i> {{ Auth::guard('masyarakat')->user()->nama_masyarakat ?? Auth::guard('masyarakat')->user()->username }} <i class="fa-solid fa-chevron-down" style="margin-left: 0.25rem;"></i>
+                        </button>
+                        <div class="dropdown-menu" id="accountDropdown">
+                            <a href="{{ route('profil.index') }}" class="dropdown-item">
+                                <i class="fa-solid fa-user"></i> Profil
+                            </a>
+                            <a href="{{ route('laporan.saya') }}" class="dropdown-item laporan-saya">
+                                <i>Laporan Saya</i>
+                            </a>
+                            <a href="{{ route('notifikasi.index') }}" class="dropdown-item notifikasi">
+                                <i>Notifikasi</i>
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <form action="{{ route('logout') }}" method="POST" style="display: inline;">
+                                @csrf
+                                <button type="submit" class="dropdown-item logout-btn">
+                                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn--outline btn--sm">
+                        <i class="fa-solid fa-right-to-bracket"></i> Login
+                    </a>
+                @endif
             </div>
         </div>
     </header>
@@ -43,91 +71,63 @@
             <!-- Tabs Filter -->
             <div class="tabs" role="group" aria-label="Filter notifikasi">
                 <button type="button" id="tabAll" class="tab" aria-pressed="true">Semua</button>
-                <button type="button" id="tabUnread" class="tab" aria-pressed="false">Belum dibaca (<span id="count">2</span>)</button>
+                <button type="button" id="tabUnread" class="tab" aria-pressed="false">Belum dibaca (<span id="count">{{ $unreadCount }}</span>)</button>
             </div>
 
-            <h2 class="group-title">Hari Ini</h2>
+            @if($notifikasis->isNotEmpty())
+                @php
+                    $currentDate = null;
+                @endphp
+                @foreach($notifikasis as $notif)
+                    @php
+                        $notifDate = $notif->tanggal_notifikasi ? $notif->tanggal_notifikasi->format('d M') : 'Tidak diketahui';
+                    @endphp
+                    @if($currentDate !== $notifDate)
+                        <h2 class="group-title">{{ $notifDate === (now()->format('d M')) ? 'Hari Ini' : $notifDate }}</h2>
+                        @php
+                            $currentDate = $notifDate;
+                        @endphp
+                    @endif
 
-            <!-- Item 1: Penanganan -->
-            <button type="button" class="item item-unread" data-id="1" data-title="Laporan sedang ditangani" data-chip="penanganan" data-time="Hari ini, 10.05" data-details="LB-051226-0012 kini Sedang Ditangani oleh BPBD. Tim menuju lokasi dan berkoordinasi dengan PMI.">
-                <span class="dot" aria-hidden="true"></span>
-                <span class="item-body">
-                    <span class="item-row">
-                        <span class="item-title">Laporan sedang ditangani</span>
-                        <span class="chip chip-penanganan">Penanganan</span>
-                    </span>
-                    <span class="item-text">LB-051226-0012 kini Sedang Ditangani oleh BPBD.</span>
-                    <span class="item-time">Hari ini, 10.05</span>
-                </span>
-            </button>
+                    @php
+                        // Mapping jenis_notifikasi ke chip class
+                        $chipMap = [
+                            'penanganan' => 'chip-penanganan',
+                            'verifikasi' => 'chip-verifikasi',
+                            'diterima' => 'chip-diterima',
+                            'ditolak' => 'chip-ditolak',
+                            'selesai' => 'chip-selesai',
+                        ];
+                        $chipClass = $chipMap[$notif->jenis_notifikasi] ?? 'chip-default';
+                        $chipLabel = ucfirst($notif->jenis_notifikasi ?? 'Info');
+                        $timeDisplay = $notif->waktu_kirim ? $notif->waktu_kirim : '';
+                    @endphp
 
-            <!-- Item 2: Verifikasi -->
-            <button type="button" class="item item-unread" data-id="2" data-title="Laporan terverifikasi" data-chip="verifikasi" data-time="Hari Ini, 08.40" data-details="LB-051226-0012 telah resmi diverifikasi dengan tingkat keparahan Tinggi.">
-                <span class="dot" aria-hidden="true"></span>
-                <span class="item-body">
-                    <span class="item-row">
-                        <span class="item-title">Laporan terverifikasi</span>
-                        <span class="chip chip-verifikasi">Verifikasi</span>
-                    </span>
-                    <span class="item-text">LB-051226-0012 telah resmi dengan tingkat keparahan Tinggi.</span>
-                    <span class="item-time">Hari Ini, 08.40</span>
-                </span>
-            </button>
-
-            <!-- Item 3: Diterima -->
-            <button type="button" class="item" data-id="3" data-title="Laporan diterima" data-chip="diterima" data-time="Hari Ini, 07.52" data-details="LB-051226-0012 berstatus Menunggu Verifikasi.">
-                <span class="dot" aria-hidden="true"></span>
-                <span class="item-body">
-                    <span class="item-row">
-                        <span class="item-title">Laporan diterima</span>
-                        <span class="chip chip-diterima">Diterima</span>
-                    </span>
-                    <span class="item-text">LB-051226-0012 berstatus Menunggu Verifikasi.</span>
-                    <span class="item-time">Hari Ini, 07.52</span>
-                </span>
-            </button>
-
-            <h2 class="group-title">Sebelumnya</h2>
-
-            <!-- Item 4: Ditolak -->
-            <button type="button" class="item" data-id="4" data-title="Laporan ditolak" data-chip="ditolak" data-time="28 Nov, 14.20" data-details="LB-281126-0003 tidak dapat diproses." data-reason="Alasan: lokasi tidak sesuai wilayah">
-                <span class="dot" aria-hidden="true"></span>
-                <span class="item-body">
-                    <span class="item-row">
-                        <span class="item-title">Laporan ditolak</span>
-                        <span class="chip chip-ditolak">Ditolak</span>
-                    </span>
-                    <span class="item-text">LB-281126-0003 tidak dapat diproses.</span>
-                    <span class="item-reason">Alasan: lokasi tidak sesuai wilayah</span>
-                    <span class="item-time">28 Nov, 14.20</span>
-                </span>
-            </button>
-
-            <!-- Item 5: Verifikasi -->
-            <button type="button" class="item" data-id="5" data-title="Laporan Diverifikasi" data-chip="verifikasi" data-time="27 Nov, 16.30" data-details="LB-051126-0008 telah diverifikasi.">
-                <span class="dot" aria-hidden="true"></span>
-                <span class="item-body">
-                    <span class="item-row">
-                        <span class="item-title">Laporan Diverifikasi</span>
-                        <span class="chip chip-verifikasi">Verifikasi</span>
-                    </span>
-                    <span class="item-text">LB-051126-0008 telah resmi diverifikasi.</span>
-                    <span class="item-time">27 Nov, 16.30</span>
-                </span>
-            </button>
-
-            <!-- Item 6: Penanganan Selesai -->
-            <button type="button" class="item" data-id="6" data-title="Penanganan selesai" data-chip="selesai" data-time="25 Nov, 09.15" data-details="Laporan tersebut telah selesai ditangani.">
-                <span class="dot" aria-hidden="true"></span>
-                <span class="item-body">
-                    <span class="item-row">
-                        <span class="item-title">Penanganan selesai</span>
-                        <span class="chip chip-selesai">Selesai</span>
-                    </span>
-                    <span class="item-text">Laporan tersebut telah selesai ditangani.</span>
-                    <span class="item-time">25 Nov, 09.15</span>
-                </span>
-            </button>
+                    <button type="button" 
+                        class="item {{ !$notif->status_dibaca ? 'item-unread' : '' }}" 
+                        data-id="{{ $notif->id_notifikasi }}" 
+                        data-title="{{ $notif->judul_notifikasi }}" 
+                        data-chip="{{ $notif->jenis_notifikasi ?? 'default' }}" 
+                        data-time="{{ $timeDisplay }}" 
+                        data-details="{{ $notif->isi_notifikasi }}"
+                        @if($notif->jenis_notifikasi === 'ditolak')
+                            data-reason="{{ $notif->isi_notifikasi }}"
+                        @endif
+                    >
+                        <span class="dot" aria-hidden="true"></span>
+                        <span class="item-body">
+                            <span class="item-row">
+                                <span class="item-title">{{ $notif->judul_notifikasi }}</span>
+                                <span class="chip {{ $chipClass }}">{{ $chipLabel }}</span>
+                            </span>
+                            <span class="item-text">{{ $notif->isi_notifikasi }}</span>
+                            <span class="item-time">{{ $timeDisplay }}</span>
+                        </span>
+                    </button>
+                @endforeach
+            @else
+                <p style="text-align:center; padding: 2rem; color: var(--slate-500);">Belum ada notifikasi.</p>
+            @endif
         </section>
 
         <!-- Detail notifikasi terpilih -->
@@ -145,5 +145,6 @@
 
     <!-- Script JS -->
     <script src="{{ asset('assets/js/masyarakat/notifikasi.js') }}"></script>
+    <script src="{{ asset('assets/js/main.js') }}"></script>
 </body>
 </html>
