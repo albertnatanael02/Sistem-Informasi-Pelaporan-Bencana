@@ -231,6 +231,7 @@ CREATE TABLE IF NOT EXISTS pengumuman_wilayah (
 CREATE TABLE IF NOT EXISTS notifikasi (
     id_notifikasi SERIAL PRIMARY KEY,
     id_laporan INTEGER NULL,
+    id_pengumuman INTEGER NULL,
     id_masyarakat INTEGER NULL,
     id_petugas INTEGER NULL,
     judul_notifikasi VARCHAR(150) NOT NULL,
@@ -241,8 +242,14 @@ CREATE TABLE IF NOT EXISTS notifikasi (
     waktu_kirim TIME NOT NULL DEFAULT CURRENT_TIME,
     CONSTRAINT fk_notif_laporan FOREIGN KEY (id_laporan) 
         REFERENCES laporan(id_laporan) ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT fk_notif_pengumuman FOREIGN KEY (id_pengumuman) 
+        REFERENCES pengumuman_wilayah(id_pengumuman) ON UPDATE CASCADE ON DELETE CASCADE,
     CONSTRAINT fk_notif_masyarakat FOREIGN KEY (id_masyarakat) 
         REFERENCES masyarakat(id_masyarakat) ON UPDATE CASCADE ON DELETE CASCADE,
     CONSTRAINT fk_notif_petugas FOREIGN KEY (id_petugas) 
         REFERENCES petugas(id_petugas) ON UPDATE CASCADE ON DELETE CASCADE
 );
+
+-- Satu warga hanya memiliki satu notifikasi per pengumuman.
+CREATE UNIQUE INDEX IF NOT EXISTS notifikasi_masyarakat_pengumuman_unique
+    ON notifikasi (id_masyarakat, id_pengumuman);

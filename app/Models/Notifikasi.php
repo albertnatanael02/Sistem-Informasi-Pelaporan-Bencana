@@ -13,6 +13,7 @@ class Notifikasi extends Model
 
     protected $fillable = [
         'id_laporan',
+        'id_pengumuman',
         'id_masyarakat',
         'id_petugas',
         'judul_notifikasi',
@@ -39,6 +40,11 @@ class Notifikasi extends Model
     public function masyarakat(): BelongsTo
     {
         return $this->belongsTo(Masyarakat::class, 'id_masyarakat', 'id_masyarakat');
+    }
+
+    public function pengumumanWilayah(): BelongsTo
+    {
+        return $this->belongsTo(PengumumanWilayah::class, 'id_pengumuman', 'id_pengumuman');
     }
 
     public function petugas(): BelongsTo

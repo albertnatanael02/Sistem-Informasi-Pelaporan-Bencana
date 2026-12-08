@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Masyarakat;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Laporan;
@@ -186,6 +187,24 @@ class LaporanController extends Controller
         // Pastikan waktu kejadian tidak melewati waktu saat ini.
         // timezone_offset dikirim browser dalam menit (UTC - waktu lokal).
         $validator->after(function ($validator) use ($request) {
+            // Beri pesan yang lebih tepat jika file gagal diproses PHP
+            // (mis. folder temporer unggahan tidak ada / tidak bisa ditulis).
+            $uploadedFile = $request->file('foto_bukti');
+
+            if (
+                $uploadedFile &&
+                in_array($uploadedFile->getError(), [
+                    \UPLOAD_ERR_NO_TMP_DIR,
+                    \UPLOAD_ERR_CANT_WRITE,
+                ], true)
+            ) {
+                $validator->errors()->forget('foto_bukti');
+                $validator->errors()->add(
+                    'foto_bukti',
+                    'Server tidak dapat menyimpan file sementara. Silakan coba lagi beberapa saat lagi.'
+                );
+            }
+
             if ($validator->errors()->has('waktu_kejadian') || !$request->filled('waktu_kejadian')) {
                 return;
             }
@@ -231,6 +250,9 @@ class LaporanController extends Controller
                 ] : null,
                 'upload_max_filesize' => ini_get('upload_max_filesize'),
                 'post_max_size' => ini_get('post_max_size'),
+                'upload_tmp_dir' => ini_get('upload_tmp_dir'),
+                'upload_tmp_dir_exists' => is_dir((string) ini_get('upload_tmp_dir')),
+                'upload_tmp_dir_writable' => is_writable((string) ini_get('upload_tmp_dir')),
             ]);
 
             return back()->withErrors($validator)->withInput();
@@ -351,28 +373,59 @@ class LaporanController extends Controller
             }
         }
 
-        // Generate kode_unik (berbasis id terakhir agar tidak bentrok setelah ada data terhapus)
-        $kodeUnik = 'LPR-' . date('Ymd') . '-' . str_pad(((int) Laporan::max('id_laporan')) + 1, 4, '0', STR_PAD_LEFT);
+        // Simpan laporan, lalu bentuk kode_unik dari id_laporan yang benar-benar
+        // dibuat database. Cara ini aman ketika id/sequence tidak berurutan
+        // (mis. ada data uji yang diimpor dengan id manual) dan menghindari
+        // bentrok kode saat ada dua laporan dikirim bersamaan.
+        try {
+            $laporan = DB::transaction(function () use (
+                $validatedData,
+                $masyarakat,
+                $jenisBencana,
+                $desa,
+                $idSekolah,
+                $tanggalKejadian,
+                $waktuKejadianTime,
+                $alamatLengkap
+            ) {
+                $laporan = Laporan::create([
+                    // Kode sementara (unik) sampai id_laporan terbentuk.
+                    'kode_unik' => 'TMP-' . Str::random(20),
+                    'id_masyarakat' => $masyarakat->id_masyarakat,
+                    'id_jenis_bencana' => $jenisBencana->id_jenis_bencana,
+                    'id_desa' => $desa->id_desa,
+                    'id_sekolah' => $idSekolah,
+                    'judul_laporan' => Str::limit($jenisBencana->nama_bencana . ' di ' . $desa->nama_desa, 150, ''),
+                    'deskripsi' => $validatedData['deskripsi'],
+                    'tanggal_kejadian' => $tanggalKejadian,
+                    'waktu_kejadian' => $waktuKejadianTime,
+                    'tanggal_laporan' => Carbon::today(),
+                    'waktu_laporan' => Carbon::now()->format('H:i:s'),
+                    'alamat_lokasi' => $alamatLengkap,
+                    'status_verifikasi' => 'Menunggu Verifikasi',
+                    'status_penanganan' => 'Belum Ditangani',
+                    // Tingkat keparahan ditetapkan oleh petugas saat verifikasi.
+                    'tingkat_keparahan' => null,
+                ]);
 
-        // Simpan Laporan
-        $laporan = Laporan::create([
-            'kode_unik' => $kodeUnik,
-            'id_masyarakat' => $masyarakat->id_masyarakat,
-            'id_jenis_bencana' => $jenisBencana->id_jenis_bencana,
-            'id_desa' => $desa->id_desa,
-            'id_sekolah' => $idSekolah,
-            'judul_laporan' => Str::limit($jenisBencana->nama_bencana . ' di ' . $desa->nama_desa, 150, ''),
-            'deskripsi' => $validatedData['deskripsi'],
-            'tanggal_kejadian' => $tanggalKejadian,
-            'waktu_kejadian' => $waktuKejadianTime,
-            'tanggal_laporan' => Carbon::today(),
-            'waktu_laporan' => Carbon::now()->format('H:i:s'),
-            'alamat_lokasi' => $alamatLengkap,
-            'status_verifikasi' => 'Menunggu Verifikasi',
-            'status_penanganan' => 'Belum Ditangani',
-            // Tingkat keparahan ditetapkan oleh petugas saat verifikasi.
-            'tingkat_keparahan' => null,
-        ]);
+                $laporan->kode_unik = 'LPR-'
+                    . $laporan->tanggal_laporan->format('Ymd')
+                    . '-'
+                    . str_pad((string) $laporan->id_laporan, 4, '0', STR_PAD_LEFT);
+                $laporan->save();
+
+                return $laporan;
+            });
+        } catch (\Throwable $e) {
+            // Jangan tinggalkan file foto yatim jika penyimpanan laporan gagal.
+            if ($fotoPath && is_file(public_path($fotoPath))) {
+                @unlink(public_path($fotoPath));
+            }
+
+            throw $e;
+        }
+
+        $kodeUnik = $laporan->kode_unik;
 
         // Simpan FotoLaporan
         if ($fotoPath) {

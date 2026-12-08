@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Notifikasi - Lapor Bencana</title>
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -90,29 +91,38 @@
                     @endif
 
                     @php
+                        $jenis = strtolower((string) ($notif->jenis_notifikasi ?? 'default'));
+
                         // Mapping jenis_notifikasi ke chip class
                         $chipMap = [
                             'penanganan' => 'chip-penanganan',
                             'verifikasi' => 'chip-verifikasi',
+                            'pengumuman' => 'chip-pengumuman',
                             'diterima' => 'chip-diterima',
                             'ditolak' => 'chip-ditolak',
                             'selesai' => 'chip-selesai',
                         ];
-                        $chipClass = $chipMap[$notif->jenis_notifikasi] ?? 'chip-default';
+                        $chipClass = $chipMap[$jenis] ?? 'chip-default';
                         $chipLabel = ucfirst($notif->jenis_notifikasi ?? 'Info');
                         $timeDisplay = $notif->waktu_kirim ? $notif->waktu_kirim : '';
+
+                        // Pengumuman desa tidak selalu terhubung ke laporan,
+                        // jadi hanya notifikasi laporan milik warga yang diberi tautan.
+                        $detailUrl = '';
+                        if ($jenis !== 'pengumuman' && $notif->id_laporan) {
+                            $detailUrl = route('laporan.saya.detail', $notif->id_laporan);
+                        }
                     @endphp
 
                     <button type="button" 
                         class="item {{ !$notif->status_dibaca ? 'item-unread' : '' }}" 
                         data-id="{{ $notif->id_notifikasi }}" 
                         data-title="{{ $notif->judul_notifikasi }}" 
-                        data-chip="{{ $notif->jenis_notifikasi ?? 'default' }}" 
+                        data-chip="{{ $jenis }}" 
                         data-time="{{ $timeDisplay }}" 
                         data-details="{{ $notif->isi_notifikasi }}"
-                        @if($notif->jenis_notifikasi === 'ditolak')
-                            data-reason="{{ $notif->isi_notifikasi }}"
-                        @endif
+                        data-url="{{ $detailUrl }}"
+                        data-read-url="{{ route('notifikasi.baca', $notif->id_notifikasi) }}"
                     >
                         <span class="dot" aria-hidden="true"></span>
                         <span class="item-body">
@@ -139,7 +149,7 @@
             <h3 class="detail-title" id="detail-title"></h3>
             <p class="detail-time" id="detail-time"></p>
             <p class="detail-text" id="detail-text"></p>
-            <button type="button" class="btn btn--outline btn--sm">Lihat laporan</button>
+            <a href="#" class="btn btn--outline btn--sm" id="detail-link" hidden>Lihat laporan</a>
         </aside>
     </main>
 

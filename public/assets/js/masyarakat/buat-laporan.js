@@ -278,7 +278,7 @@
                 isValid = false;
             } else if (!['image/jpeg', 'image/png', 'image/jpg', 'image/webp'].includes(file.type)) {
                 fotoInput.parentElement.classList.add('error');
-                fotoError.textContent = 'Format file harus berupa JPG, JPEG, atau PNG.';
+                fotoError.textContent = 'Format file harus berupa JPG, JPEG, PNG, atau WEBP.';
                 isValid = false;
             } else {
                 fotoInput.parentElement.classList.remove('error');
