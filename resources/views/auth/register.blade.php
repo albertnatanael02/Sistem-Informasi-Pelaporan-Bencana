@@ -71,8 +71,9 @@
             <input
                 type="password"
                 name="password"
+                minlength="8"
                 required
-                placeholder="Buat password"
+                placeholder="Buat password (minimal 8 karakter)"
             >
         </div>
 
@@ -81,6 +82,7 @@
             <input
                 type="password"
                 name="password_confirmation"
+                minlength="8"
                 required
                 placeholder="Ulangi password"
             >

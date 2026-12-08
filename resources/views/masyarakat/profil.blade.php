@@ -117,7 +117,7 @@
             <div class="form-card" style="background: #fff; border-radius: 0.75rem; padding: 1.5rem; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
                 <div class="form-group">
                     <label class="form-label" for="password">Kata Sandi Baru</label>
-                    <input type="password" id="password" name="password" class="form-control" placeholder="Kosongkan jika tidak ingin mengganti">
+                    <input type="password" id="password" name="password" class="form-control" minlength="8" placeholder="Minimal 8 karakter, kosongkan jika tidak ingin mengganti">
                 </div>
             </div>
 
