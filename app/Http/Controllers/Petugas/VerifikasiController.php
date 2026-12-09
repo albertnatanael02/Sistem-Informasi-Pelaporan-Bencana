@@ -51,9 +51,23 @@ class VerifikasiController extends Controller
     }
 
     // Menyetujui laporan
-    public function setujui($id)
+    public function setujui(Request $request, $id)
     {
-        return $this->prosesVerifikasi($id, 'Disetujui');
+        $validated = $request->validate([
+            'tingkat_keparahan' => 'required|in:Rendah,Sedang,Tinggi',
+        ], [
+            'tingkat_keparahan.required' =>
+                'Tingkat keparahan wajib ditentukan saat menyetujui laporan.',
+            'tingkat_keparahan.in' =>
+                'Tingkat keparahan tidak valid.',
+        ]);
+
+        return $this->prosesVerifikasi(
+            $id,
+            'Disetujui',
+            null,
+            $validated['tingkat_keparahan']
+        );
     }
 
     // Menolak laporan
@@ -79,7 +93,8 @@ class VerifikasiController extends Controller
     private function prosesVerifikasi(
         $id,
         $keputusan,
-        $alasan = null
+        $alasan = null,
+        $tingkatKeparahan = null
     ) {
         $petugas = auth('petugas')->user();
 
@@ -88,6 +103,7 @@ class VerifikasiController extends Controller
                 $id,
                 $keputusan,
                 $alasan,
+                $tingkatKeparahan,
                 $petugas
             ) {
                 // Ambil laporan sesuai wilayah tugas
@@ -122,6 +138,11 @@ class VerifikasiController extends Controller
                 $dataUpdate = [
                     'status_verifikasi' => $keputusan,
                 ];
+
+                // Petugas menetapkan tingkat keparahan saat menyetujui laporan.
+                if ($keputusan === 'Disetujui' && $tingkatKeparahan !== null) {
+                    $dataUpdate['tingkat_keparahan'] = $tingkatKeparahan;
+                }
 
                 Log::info('DEBUG DATA UPDATE', [
                     'data' => $dataUpdate,

@@ -75,7 +75,7 @@ class PengumumanController extends Controller
 
         $waktu = now();
 
-        DB::table('pengumuman_wilayah')->insert([
+        $idPengumuman = DB::table('pengumuman_wilayah')->insertGetId([
             'id_desa_wilayah' => $petugas->id_desa,
             'id_laporan' => $idLaporan,
             'id_petugas' => $petugas->id_petugas,
@@ -84,7 +84,31 @@ class PengumumanController extends Controller
             'tanggal_terbit' => $waktu->toDateString(),
             'waktu_terbit' => $waktu->format('H:i:s'),
             'status_aktif' => true,
-        ]);
+        ], 'id_pengumuman');
+
+        // Kirim notifikasi pengumuman ke seluruh warga di desa tersebut.
+        $penerima = DB::table('masyarakat')
+            ->where('id_desa', $petugas->id_desa)
+            ->pluck('id_masyarakat');
+
+        if ($penerima->isNotEmpty()) {
+            $barisNotifikasi = $penerima
+                ->map(fn ($idMasyarakat) => [
+                    'id_laporan' => $idLaporan,
+                    'id_pengumuman' => $idPengumuman,
+                    'id_masyarakat' => $idMasyarakat,
+                    'id_petugas' => $petugas->id_petugas,
+                    'judul_notifikasi' => $request->judul_pengumuman,
+                    'isi_notifikasi' => $request->isi_pengumuman,
+                    'jenis_notifikasi' => 'Pengumuman',
+                    'status_dibaca' => false,
+                    'tanggal_notifikasi' => $waktu->toDateString(),
+                    'waktu_kirim' => $waktu->format('H:i:s'),
+                ])
+                ->all();
+
+            DB::table('notifikasi')->insertOrIgnore($barisNotifikasi);
+        }
 
         return redirect()
             ->route('petugas.pengumuman')

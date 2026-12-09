@@ -81,7 +81,7 @@
                         <th>Jenis Bencana</th>
                         <th>Lokasi / Sekolah</th>
                         <th>Status</th>
-                        <th>Update</th>
+                        <th>Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="table-laporan-saya">
@@ -97,7 +97,7 @@
                                 <td class="cell-no">{{ $index + 1 }}</td>
                                 <td class="cell-type">{{ $laporan->jenisBencana->nama_bencana ?? 'Tidak Diketahui' }}</td>
                                 <td class="cell-loc">
-                                    <a href="#" class="map-link-item" title="Buka di Google Maps">
+                                    <a href="{{ route('laporan.saya.detail', $laporan->id_laporan) }}" class="map-link-item" title="Lihat detail laporan">
                                         <i class="fa-solid fa-map-location-dot text-sky" style="margin-right: 4px;"></i>
                                         <strong>{{ $laporan->alamat_lokasi }}</strong>
                                     </a>
@@ -107,6 +107,9 @@
                                     <span class="badge {{ $laporan->status_verifikasi === 'Selesai' ? 'badge--success' : 'badge--warning' }} {{ $laporan->status_verifikasi === 'Ditolak' ? 'badge--danger' : '' }}">{{ $laporan->status_verifikasi }}</span>
                                 </td>
                                 <td class="cell-update">
+                                    <a href="{{ route('laporan.saya.detail', $laporan->id_laporan) }}" class="btn btn--outline btn--sm update-btn" style="margin-right: 0.35rem;">
+                                        <i class="fa-solid fa-circle-info"></i> Detail
+                                    </a>
                                     @if (!in_array($laporan->status_verifikasi, ['Selesai']))
                                         <a href="{{ route('laporan.update.show', $laporan->id_laporan) }}" class="btn btn--outline btn--sm update-btn"><i class="fa-solid fa-pencil"></i> Update</a>
                                     @endif
@@ -126,6 +129,22 @@
         </div>
     </section>
 
+    <!-- Data laporan milik akun yang sedang login (sudah difilter di controller) -->
+    <script>
+        window.laporanSayaData = @json($laporans->map(function ($laporan) {
+            return [
+                'id' => $laporan->id_laporan,
+                'jenisBencana' => $laporan->jenisBencana->nama_bencana ?? 'Tidak Diketahui',
+                'lokasi' => $laporan->alamat_lokasi,
+                'desa' => $laporan->desa->nama_desa ?? 'Lokasi Tidak Terdata',
+                'statusVerifikasi' => $laporan->status_verifikasi,
+                'detailUrl' => route('laporan.saya.detail', $laporan->id_laporan),
+                'updateUrl' => $laporan->status_verifikasi !== 'Selesai'
+                    ? route('laporan.update.show', $laporan->id_laporan)
+                    : null,
+            ];
+        })->values());
+    </script>
     <!-- Script JS -->
     <script src="{{ asset('assets/js/masyarakat/laporan-saya.js') }}"></script>
 </body>

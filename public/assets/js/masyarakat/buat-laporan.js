@@ -2,9 +2,13 @@
     'use strict';
 
     const form = document.getElementById('form-laporan');
+    const kategoriSelect = document.getElementById('kategori_id');
     const jenisBencanaSelect = document.getElementById('jenis_bencana');
     const mbgGroup = document.getElementById('mbg-school-group');
     const fotoInput = document.getElementById('foto_bukti');
+    const waktuKejadianInput = document.getElementById('waktu_kejadian');
+    const timezoneOffsetInput = document.getElementById('timezone_offset');
+    const waktuKejadianError = document.getElementById('waktu-kejadian-error');
 
     /* ---------- Dropdown Wilayah Bertingkat ---------- */
     const provinsiSelect = document.getElementById('provinsi_id');
@@ -127,8 +131,94 @@
         }
     }
 
+    // Dropdown bertingkat: kategori -> jenis bencana.
+    const kategoriBencanaData = Array.isArray(window.kategoriBencanaData) ? window.kategoriBencanaData : [];
+    const selectedKategoriAwal = window.oldKategoriId || (kategoriSelect ? kategoriSelect.value : '');
+    const selectedJenisAwal = window.oldJenisBencana || '';
+
+    function populateJenisBencana(selectedJenis) {
+        if (!kategoriSelect || !jenisBencanaSelect) return;
+
+        const kategori = kategoriBencanaData.find(function (item) {
+            return String(item.id) === String(kategoriSelect.value);
+        });
+
+        jenisBencanaSelect.innerHTML = '';
+
+        if (!kategori) {
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = '-- Pilih Kategori Bencana terlebih dahulu --';
+            jenisBencanaSelect.appendChild(placeholder);
+            jenisBencanaSelect.disabled = true;
+            handleJenisBencanaChange();
+            return;
+        }
+
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = '-- Pilih Jenis Bencana --';
+        jenisBencanaSelect.appendChild(placeholder);
+
+        kategori.jenis.forEach(function (jenis) {
+            const option = document.createElement('option');
+            option.value = jenis.nama;
+            option.textContent = jenis.label;
+            option.dataset.mbg = jenis.jika_mbg ? '1' : '0';
+            if (selectedJenis && selectedJenis === jenis.nama) {
+                option.selected = true;
+            }
+            jenisBencanaSelect.appendChild(option);
+        });
+
+        jenisBencanaSelect.disabled = false;
+        handleJenisBencanaChange();
+    }
+
+    if (kategoriSelect) {
+        if (selectedKategoriAwal) {
+            kategoriSelect.value = selectedKategoriAwal;
+        }
+
+        populateJenisBencana(selectedJenisAwal);
+
+        kategoriSelect.addEventListener('change', function () {
+            populateJenisBencana('');
+        });
+    }
+
     jenisBencanaSelect.addEventListener('change', handleJenisBencanaChange);
-    handleJenisBencanaChange(); // Inisialisasi awal
+
+    // Batasi waktu kejadian maksimal waktu lokal saat ini.
+    function toLocalDatetimeValue(date) {
+        const pad = function (value) {
+            return String(value).padStart(2, '0');
+        };
+
+        return date.getFullYear()
+            + '-' + pad(date.getMonth() + 1)
+            + '-' + pad(date.getDate())
+            + 'T' + pad(date.getHours())
+            + ':' + pad(date.getMinutes());
+    }
+
+    function updateWaktuKejadianLimit() {
+        const now = new Date();
+
+        if (waktuKejadianInput) {
+            waktuKejadianInput.max = toLocalDatetimeValue(now);
+        }
+
+        if (timezoneOffsetInput) {
+            timezoneOffsetInput.value = String(now.getTimezoneOffset());
+        }
+    }
+
+    updateWaktuKejadianLimit();
+
+    if (waktuKejadianInput) {
+        waktuKejadianInput.addEventListener('focus', updateWaktuKejadianLimit);
+    }
 
     // Jika ada error validasi dari server, gulir otomatis ke kotak error.
     const errorBox = document.getElementById('laporan-errors');
@@ -139,6 +229,27 @@
     // Validasi saat submit form
     form.addEventListener('submit', function (e) {
         let isValid = true;
+
+        // Perbarui batas dan offset waktu sebelum validasi.
+        updateWaktuKejadianLimit();
+
+        // Validasi waktu kejadian tidak boleh melebihi waktu saat ini.
+        if (waktuKejadianInput && waktuKejadianInput.value) {
+            const waktuDipilih = new Date(waktuKejadianInput.value);
+
+            if (waktuDipilih.getTime() > Date.now()) {
+                waktuKejadianInput.parentElement.classList.add('error');
+                if (waktuKejadianError) {
+                    waktuKejadianError.textContent = 'Waktu kejadian tidak boleh melebihi waktu saat ini.';
+                }
+                isValid = false;
+            } else {
+                waktuKejadianInput.parentElement.classList.remove('error');
+                if (waktuKejadianError) {
+                    waktuKejadianError.textContent = '';
+                }
+            }
+        }
 
         // Validasi NIK (harus tepat 16 digit angka)
         const nikInput = document.getElementById('nik');
@@ -167,7 +278,7 @@
                 isValid = false;
             } else if (!['image/jpeg', 'image/png', 'image/jpg', 'image/webp'].includes(file.type)) {
                 fotoInput.parentElement.classList.add('error');
-                fotoError.textContent = 'Format file harus berupa JPG, JPEG, atau PNG.';
+                fotoError.textContent = 'Format file harus berupa JPG, JPEG, PNG, atau WEBP.';
                 isValid = false;
             } else {
                 fotoInput.parentElement.classList.remove('error');

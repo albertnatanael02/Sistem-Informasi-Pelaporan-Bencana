@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\DesaWilayah;
 use App\Models\Masyarakat;
+use App\Models\Provinsi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class RegisterController extends Controller
 {
@@ -15,7 +18,9 @@ class RegisterController extends Controller
      */
     public function showRegistrationForm()
     {
-        return view('auth.register');
+        $provinsis = Provinsi::orderBy('nama_provinsi')->get();
+
+        return view('auth.register', compact('provinsis'));
     }
 
     /**
@@ -56,12 +61,30 @@ class RegisterController extends Controller
                 'nullable',
                 'string',
                 'max:20',
-                'regex:/^[0-9+]+$/',
+                'regex:/^[0-9]+$/',
             ],
 
             'id_desa' => [
-                'nullable',
+                'required',
                 'exists:desa_wilayah,id_desa',
+            ],
+
+            'provinsi_id' => [
+                'required',
+                'integer',
+                'exists:provinsi,id_provinsi',
+            ],
+
+            'kabupaten_kota_id' => [
+                'required',
+                'integer',
+                'exists:kabupaten_kota,id_kabupaten_kota',
+            ],
+
+            'kecamatan_id' => [
+                'required',
+                'integer',
+                'exists:kecamatan,id_kecamatan',
             ],
         ], [
             'nik.required' => 'NIK wajib diisi.',
@@ -79,9 +102,37 @@ class RegisterController extends Controller
             'password.min' => 'Password minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak sesuai.',
 
-            'no_hp.regex' => 'Nomor HP hanya boleh berisi angka dan tanda plus (+).',
+            'no_hp.regex' => 'Nomor HP hanya boleh berisi angka.',
+            'no_hp.max' => 'Nomor HP maksimal 20 angka.',
+            'id_desa.required' => 'Desa / Kelurahan wajib dipilih.',
             'id_desa.exists' => 'Desa yang dipilih tidak valid.',
+            'provinsi_id.required' => 'Provinsi wajib dipilih.',
+            'provinsi_id.exists' => 'Provinsi yang dipilih tidak valid.',
+            'kabupaten_kota_id.required' => 'Kabupaten / Kota wajib dipilih.',
+            'kabupaten_kota_id.exists' => 'Kabupaten / Kota yang dipilih tidak valid.',
+            'kecamatan_id.required' => 'Kecamatan wajib dipilih.',
+            'kecamatan_id.exists' => 'Kecamatan yang dipilih tidak valid.',
         ]);
+
+        // Pastikan pilihan wilayah bertingkat konsisten (desa benar-benar
+        // berada di kecamatan, kabupaten, dan provinsi yang dipilih).
+        $desa = DesaWilayah::with(['kecamatan.kabupatenKota.provinsi'])
+            ->find($validated['id_desa']);
+
+        $kecamatan = $desa?->kecamatan;
+        $kabupaten = $kecamatan?->kabupatenKota;
+        $provinsi = $kabupaten?->provinsi;
+
+        if (
+            !$desa || !$kecamatan || !$kabupaten || !$provinsi ||
+            (int) $kecamatan->id_kecamatan !== (int) $validated['kecamatan_id'] ||
+            (int) $kabupaten->id_kabupaten_kota !== (int) $validated['kabupaten_kota_id'] ||
+            (int) $provinsi->id_provinsi !== (int) $validated['provinsi_id']
+        ) {
+            throw ValidationException::withMessages([
+                'id_desa' => 'Kombinasi provinsi, kabupaten/kota, kecamatan, dan desa tidak valid.',
+            ]);
+        }
 
         // Buat akun masyarakat.
         Masyarakat::create([
@@ -89,7 +140,7 @@ class RegisterController extends Controller
             'nama_masyarakat' => $validated['nama_masyarakat'],
             'username' => $validated['username'],
             'password_hash' => Hash::make($validated['password']),
-            'id_desa' => $validated['id_desa'] ?? null,
+            'id_desa' => $validated['id_desa'],
             'no_hp' => $validated['no_hp'] ?? null,
         ]);
 

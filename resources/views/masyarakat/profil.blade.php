@@ -81,6 +81,18 @@
     <main class="container" style="max-width: 800px; padding: 2rem; margin-top: 2rem;">
         <h1 style="margin-bottom: 1.5rem;"><i class="fa-solid fa-id-card"></i> Profil Masyarakat</h1>
 
+        @php
+            $currentProvinsiId = $masyarakat->desa?->kecamatan?->kabupatenKota?->provinsi?->id_provinsi;
+            $currentKabupatenId = $masyarakat->desa?->kecamatan?->kabupatenKota?->id_kabupaten_kota;
+            $currentKecamatanId = $masyarakat->desa?->kecamatan?->id_kecamatan;
+            $currentDesaId = $masyarakat->id_desa;
+
+            $selectedProvinsi = old('provinsi_id', $currentProvinsiId);
+            $selectedKabupaten = old('kabupaten_kota_id', $currentKabupatenId);
+            $selectedKecamatan = old('kecamatan_id', $currentKecamatanId);
+            $selectedDesa = old('id_desa', $currentDesaId);
+        @endphp
+
         <form id="form-profil" action="{{ route('profil.update') }}" method="POST">
             @csrf
             @method('PUT')
@@ -107,8 +119,37 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="desa_id">Desa / Kelurahan</label>
-                    <input type="text" id="desa_id" name="desa_id" class="form-control" value="{{ $masyarakat->desa->nama_desa ?? 'Tidak ada' }}" readonly>
+                    <label class="form-label" for="provinsi_id">Provinsi</label>
+                    <select id="provinsi_id" name="provinsi_id" class="form-control" required>
+                        <option value="">-- Pilih Provinsi --</option>
+                        @foreach ($provinsis as $provinsi)
+                            <option value="{{ $provinsi->id_provinsi }}" {{ (string) $selectedProvinsi === (string) $provinsi->id_provinsi ? 'selected' : '' }}>
+                                {{ $provinsi->nama_provinsi }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="kabupaten_kota_id">Kabupaten / Kota</label>
+                    <select id="kabupaten_kota_id" name="kabupaten_kota_id" class="form-control" required disabled>
+                        <option value="">-- Pilih Kabupaten/Kota --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="kecamatan_id">Kecamatan</label>
+                    <select id="kecamatan_id" name="kecamatan_id" class="form-control" required disabled>
+                        <option value="">-- Pilih Kecamatan --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_desa">Desa / Kelurahan</label>
+                    <select id="id_desa" name="id_desa" class="form-control" required disabled>
+                        <option value="">-- Pilih Desa/Kelurahan --</option>
+                    </select>
+                    <small class="field-hint">Desa ini digunakan untuk menerima pengumuman/peringatan sesuai domisili Anda.</small>
                 </div>
             </div>
 
@@ -117,7 +158,7 @@
             <div class="form-card" style="background: #fff; border-radius: 0.75rem; padding: 1.5rem; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
                 <div class="form-group">
                     <label class="form-label" for="password">Kata Sandi Baru</label>
-                    <input type="password" id="password" name="password" class="form-control" placeholder="Kosongkan jika tidak ingin mengganti">
+                    <input type="password" id="password" name="password" class="form-control" minlength="8" placeholder="Minimal 8 karakter, kosongkan jika tidak ingin mengganti">
                 </div>
             </div>
 
@@ -130,6 +171,23 @@
     </main>
 
     <!-- Script JS -->
+    <script>
+        window.wilayahSelectConfig = {
+            provinsi: 'provinsi_id',
+            kabupaten: 'kabupaten_kota_id',
+            kecamatan: 'kecamatan_id',
+            desa: 'id_desa',
+            kabupatenUrl: @json(route('wilayah.kabupaten', ['provinsi' => '__ID__'])),
+            kecamatanUrl: @json(route('wilayah.kecamatan', ['kabupaten' => '__ID__'])),
+            desaUrl: @json(route('wilayah.desa', ['kecamatan' => '__ID__'])),
+            selected: {
+                kabupaten: @json((string) $selectedKabupaten),
+                kecamatan: @json((string) $selectedKecamatan),
+                desa: @json((string) $selectedDesa),
+            }
+        };
+    </script>
+    <script src="{{ asset('assets/js/wilayah-select.js') }}"></script>
     <script src="{{ asset('assets/js/masyarakat/profil.js') }}"></script>
     <script src="{{ asset('assets/js/main.js') }}"></script>
 </body>

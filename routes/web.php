@@ -32,6 +32,9 @@ Route::get('/pengumuman', [PengumumanController::class, 'index'])
 Route::get('/riwayat-kasus', [RiwayatKasusController::class, 'index'])
     ->name('riwayat.index');
 
+Route::get('/riwayat-kasus/{id_laporan}', [RiwayatKasusController::class, 'show'])
+    ->name('riwayat.detail');
+
 // Login hanya untuk pengguna yang belum login.
 Route::get('/login', [LoginController::class, 'showLoginForm'])
     ->middleware('guest.role')

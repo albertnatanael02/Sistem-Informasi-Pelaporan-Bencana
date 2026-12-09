@@ -144,15 +144,10 @@
                 <input type="text" id="wilayah" name="wilayah" class="form-control" value="{{ $laporan->alamat_lokasi ?? '' }}" disabled>
             </div>
 
-            <!-- Tingkat Keparahan (Bisa Diedit) -->
+            <!-- Tingkat Keparahan (Ditetapkan Petugas) -->
             <div class="form-group">
                 <label class="form-label" for="tingkat_keparahan">Tingkat Keparahan</label>
-                <select id="tingkat_keparahan" name="tingkat_keparahan" class="form-control">
-                    <option value="">-- Pilih --</option>
-                    <option value="Rendah" {{ old('tingkat_keparahan', $laporan->tingkat_keparahan ?? '') === 'Rendah' ? 'selected' : '' }}>Rendah</option>
-                    <option value="Sedang" {{ old('tingkat_keparahan', $laporan->tingkat_keparahan ?? '') === 'Sedang' ? 'selected' : '' }}>Sedang</option>
-                    <option value="Tinggi" {{ old('tingkat_keparahan', $laporan->tingkat_keparahan ?? '') === 'Tinggi' ? 'selected' : '' }}>Tinggi</option>
-                </select>
+                <input type="text" id="tingkat_keparahan" class="form-control" value="{{ $laporan->tingkat_keparahan ?: 'Ditetapkan petugas saat verifikasi' }}" disabled>
             </div>
 
             <!-- Waktu Kejadian (Bisa Diedit) -->

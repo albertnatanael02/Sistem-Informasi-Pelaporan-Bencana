@@ -291,6 +291,7 @@ a {
 
 .chip-penanganan { background: #dcfce7; color: #15803d; }
 .chip-verifikasi { background: #fef3c7; color: #b45309; }
+.chip-pengumuman { background: #ede9fe; color: #6d28d9; }
 .chip-diterima { background: #e0f2fe; color: #0369a1; }
 .chip-ditolak { background: var(--red-100); color: var(--red-700); }
 .chip-selesai { background: #d1fae5; color: #065f46; }
@@ -307,6 +308,15 @@ a {
     top: 8rem; /* Adjust based on navbar height */
     height: fit-content;
     margin-top: 3rem;
+    display: none;
+}
+
+.detail.active {
+    display: block;
+}
+
+#detail-link[hidden] {
+    display: none !important;
 }
 
 .detail-close {
