@@ -74,10 +74,6 @@
     <section class="hero">
         <div class="container hero__grid">
             <div class="hero__content">
-                <div class="badge-live">
-                    <span class="badge-live__dot"></span>
-                    Tanggap Darurat 24 Jam — Tanpa Wajib Akun
-                </div>
                 <h1>Laporkan Kejadian Darurat &amp; Bencana di Sekitar Anda Secara Cepat.</h1>
                 <p>
                     Platform resmi pelaporan bencana alam (banjir, longsor, kebakaran) maupun kejadian luar biasa seperti
@@ -87,29 +83,6 @@
                     <a href="{{ Auth::guard('masyarakat')->check() ? route('laporan.buat') : route('login') }}" class="btn btn--danger btn--lg">
                         <i class="fa-solid fa-pen-to-square"></i> Buat Laporan Sekarang
                     </a>
-                </div>
-            </div>
-
-            <div class="stats">
-                <div class="stat">
-                    <div class="stat__icon text-amber"><i class="fa-solid fa-truck-medical"></i></div>
-                    <div class="stat__value">4</div>
-                    <div class="stat__label">Kasus Sedang Ditangani</div>
-                </div>
-                <div class="stat">
-                    <div class="stat__icon text-emerald"><i class="fa-solid fa-circle-check"></i></div>
-                    <div class="stat__value">28</div>
-                    <div class="stat__label">Kasus Selesai Tertangani</div>
-                </div>
-                <div class="stat">
-                    <div class="stat__icon text-red"><i class="fa-solid fa-bell"></i></div>
-                    <div class="stat__value">2</div>
-                    <div class="stat__label">Peringatan Darurat Aktif</div>
-                </div>
-                <div class="stat">
-                    <div class="stat__icon text-sky"><i class="fa-solid fa-school"></i></div>
-                    <div class="stat__value">5</div>
-                    <div class="stat__label">Sekolah Terdaftar (MBG)</div>
                 </div>
             </div>
         </div>
