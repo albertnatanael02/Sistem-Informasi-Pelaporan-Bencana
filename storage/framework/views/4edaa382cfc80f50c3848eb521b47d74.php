@@ -186,6 +186,7 @@
                                     <th>Jenis Bencana</th>
                                     <th>Lokasi / Sekolah</th>
                                     <th>Status</th>
+                                    <th>Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="report-table-body" data-laporan="<?php echo e(json_encode($laporanTerkini)); ?>">
@@ -219,4 +220,4 @@
 
     <script src="assets/js/homepage.js"></script>
 </body>
-</html><?php /**PATH C:\Users\alber\OneDrive\Dokumen\Kuliah\RPL\Sistem-Informasi-Pelaporan-Bencana\resources\views/public/homepage.blade.php ENDPATH**/ ?>
+</html><?php /**PATH C:\xampp\htdocs\admin_gabunganMasyarakat\Sistem-Informasi-Pelaporan-Bencana\resources\views/public/homepage.blade.php ENDPATH**/ ?>

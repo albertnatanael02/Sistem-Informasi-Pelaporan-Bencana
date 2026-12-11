@@ -7,6 +7,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="<?php echo e(asset('css/admin-master.css')); ?>" rel="stylesheet">
+    
 </head>
 <body>
 
@@ -300,4 +301,4 @@
 <script src="<?php echo e(asset('js/admin-jenis-bencana.js')); ?>"></script>
 </body>
 </html>
-<?php /**PATH C:\Users\alber\OneDrive\Dokumen\Kuliah\RPL\Sistem-Informasi-Pelaporan-Bencana\resources\views/admin/jenis_bencana/index.blade.php ENDPATH**/ ?>
+<?php /**PATH C:\xampp\htdocs\admin_gabunganMasyarakat\Sistem-Informasi-Pelaporan-Bencana\resources\views/admin/jenis_bencana/index.blade.php ENDPATH**/ ?>
