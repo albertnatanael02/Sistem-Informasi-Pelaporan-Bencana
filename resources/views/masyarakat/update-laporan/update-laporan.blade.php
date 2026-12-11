@@ -96,6 +96,19 @@
             <p class="form-card__subtitle">Perbarui informasi laporan bencana Anda.</p>
         </div>
 
+        <!-- Status verifikasi saat ini -->
+        <div class="status-info">
+            <div class="status-info__row">
+                <span class="status-info__label">Status Verifikasi Saat Ini</span>
+                <span class="status-info__badge">{{ $laporan->status_verifikasi }}</span>
+            </div>
+            <p class="status-info__note">
+                <i class="fa-solid fa-circle-info"></i>
+                Setiap perubahan yang Anda simpan akan mengembalikan status laporan menjadi
+                <strong>Menunggu Verifikasi</strong> agar petugas memverifikasi ulang.
+            </p>
+        </div>
+
         <form id="form-laporan" action="{{ route('laporan.update', $laporan->id_laporan) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
@@ -153,13 +166,51 @@
             <!-- Waktu Kejadian (Bisa Diedit) -->
             <div class="form-group">
                 <label class="form-label" for="waktu_kejadian">Waktu Kejadian</label>
-                <input type="datetime-local" id="waktu_kejadian" name="waktu_kejadian" class="form-control" required value="{{ old('waktu_kejadian', $laporan->waktu_kejadian ? $laporan->tanggal_kejadian . 'T' . $laporan->waktu_kejadian : '') }}">
+                @php
+                    $waktuKejadianValue = '';
+                    if ($laporan->tanggal_kejadian) {
+                        $waktuKejadianValue = \Carbon\Carbon::parse($laporan->tanggal_kejadian)->format('Y-m-d')
+                            . 'T'
+                            . substr((string) $laporan->waktu_kejadian, 0, 5);
+                    }
+                @endphp
+                <input type="datetime-local" id="waktu_kejadian" name="waktu_kejadian" class="form-control" required value="{{ old('waktu_kejadian', $waktuKejadianValue) }}">
             </div>
 
             <!-- Deskripsi Laporan (Bisa Diedit) -->
             <div class="form-group">
                 <label class="form-label" for="deskripsi">Deskripsi &amp; Kronologi Kejadian</label>
                 <textarea id="deskripsi" name="deskripsi" class="form-control" placeholder="Jelaskan secara ringkas situasi terkini..." required>{{ old('deskripsi', $laporan->deskripsi ?? '') }}</textarea>
+            </div>
+
+            <!-- Foto Bukti (Bisa Diperbarui) -->
+            <div class="form-group" id="foto-group">
+                <label class="form-label" for="foto_bukti">Foto Bukti Kejadian</label>
+
+                @if ($laporan->fotoLaporan->isNotEmpty())
+                    <p class="foto-current__label">Foto saat ini:</p>
+                    <div class="foto-current__list">
+                        @foreach ($laporan->fotoLaporan as $foto)
+                            <a href="{{ asset($foto->url_foto) }}" target="_blank" rel="noopener" class="foto-current__item" title="{{ $foto->keterangan_foto ?: 'Lihat foto bukti' }}">
+                                <img src="{{ asset($foto->url_foto) }}" alt="{{ $foto->keterangan_foto ?: 'Foto bukti laporan' }}" loading="lazy">
+                            </a>
+                        @endforeach
+                    </div>
+                @else
+                    <p class="form-card__subtitle">Belum ada foto bukti yang diunggah.</p>
+                @endif
+
+                <input type="file" id="foto_bukti" name="foto_bukti" class="form-control" accept="image/png, image/jpeg, image/jpg, image/webp">
+                <p class="form-card__subtitle" style="margin-top: 0.25rem;">
+                    Pilih foto baru untuk mengganti foto sebelumnya. Format didukung: JPG, JPEG, PNG, WEBP.
+                    Ukuran maksimal: 10 MB. Kosongkan jika tidak ingin mengganti foto.
+                </p>
+                <span id="foto-error" class="error-text"></span>
+
+                <div id="foto-preview-wrap" class="foto-preview-wrap hidden">
+                    <p class="foto-current__label">Pratinjau foto baru:</p>
+                    <img id="foto-preview" class="foto-preview" alt="Pratinjau foto baru">
+                </div>
             </div>
 
             <!-- Tombol Submit -->

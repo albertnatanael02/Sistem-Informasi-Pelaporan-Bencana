@@ -67,6 +67,22 @@
     <section class="laporan-saya">
         <h1>Laporan Kamu</h1>
 
+        @if (session('success'))
+            <div style="background: #dcfce7; color: #166534; padding: 0.875rem 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+                <i class="fa-solid fa-circle-check"></i> {{ session('success') }}
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div style="background: #fee2e2; color: #dc2626; padding: 0.875rem 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+                <ul style="margin: 0; padding-left: 1.5rem;">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <!-- Search Bar -->
         <div class="search-box">
             <i class="fa-solid fa-magnifying-glass"></i>
@@ -103,14 +119,26 @@
                                     </a>
                                     <div style="font-size: 0.75rem; color: var(--slate-600); margin-top: 0.125rem;">{{ $laporan->desa->nama_desa ?? 'Lokasi Tidak Terdata' }}</div>
                                 </td>
+                                @php
+                                    // Laporan yang penanganannya sudah selesai tidak boleh diubah lagi.
+                                    $canUpdate = $laporan->status_penanganan !== 'Selesai';
+                                    $verifikasiClass = match ($laporan->status_verifikasi) {
+                                        'Disetujui' => 'badge--success',
+                                        'Ditolak' => 'badge--danger',
+                                        default => 'badge--warning',
+                                    };
+                                @endphp
                                 <td class="cell-status">
-                                    <span class="badge {{ $laporan->status_verifikasi === 'Selesai' ? 'badge--success' : 'badge--warning' }} {{ $laporan->status_verifikasi === 'Ditolak' ? 'badge--danger' : '' }}">{{ $laporan->status_verifikasi }}</span>
+                                    <span class="badge {{ $verifikasiClass }}">{{ $laporan->status_verifikasi }}</span>
+                                    @if ($laporan->status_penanganan === 'Selesai')
+                                        <span class="badge badge--success" style="margin-left: 0.25rem;">Selesai</span>
+                                    @endif
                                 </td>
                                 <td class="cell-update">
                                     <a href="{{ route('laporan.saya.detail', $laporan->id_laporan) }}" class="btn btn--outline btn--sm update-btn" style="margin-right: 0.35rem;">
                                         <i class="fa-solid fa-circle-info"></i> Detail
                                     </a>
-                                    @if (!in_array($laporan->status_verifikasi, ['Selesai']))
+                                    @if ($canUpdate)
                                         <a href="{{ route('laporan.update.show', $laporan->id_laporan) }}" class="btn btn--outline btn--sm update-btn"><i class="fa-solid fa-pencil"></i> Update</a>
                                     @endif
                                 </td>
@@ -130,20 +158,28 @@
     </section>
 
     <!-- Data laporan milik akun yang sedang login (sudah difilter di controller) -->
-    <script>
-        window.laporanSayaData = @json($laporans->map(function ($laporan) {
+    @php
+        $laporanSayaData = $laporans->map(function ($laporan) {
+            // Laporan yang penanganannya sudah selesai tidak boleh diubah lagi.
+            $canUpdate = $laporan->status_penanganan !== 'Selesai';
+
             return [
                 'id' => $laporan->id_laporan,
                 'jenisBencana' => $laporan->jenisBencana->nama_bencana ?? 'Tidak Diketahui',
                 'lokasi' => $laporan->alamat_lokasi,
                 'desa' => $laporan->desa->nama_desa ?? 'Lokasi Tidak Terdata',
                 'statusVerifikasi' => $laporan->status_verifikasi,
+                'statusPenanganan' => $laporan->status_penanganan,
+                'canUpdate' => $canUpdate,
                 'detailUrl' => route('laporan.saya.detail', $laporan->id_laporan),
-                'updateUrl' => $laporan->status_verifikasi !== 'Selesai'
+                'updateUrl' => $canUpdate
                     ? route('laporan.update.show', $laporan->id_laporan)
                     : null,
             ];
-        })->values());
+        })->values();
+    @endphp
+    <script>
+        window.laporanSayaData = @json($laporanSayaData);
     </script>
     <!-- Script JS -->
     <script src="{{ asset('assets/js/masyarakat/laporan-saya.js') }}"></script>

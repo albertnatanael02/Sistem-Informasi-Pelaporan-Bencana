@@ -73,6 +73,15 @@
         spanBadge.className = 'badge ' + getStatusBadgeClass(item.statusVerifikasi);
         spanBadge.textContent = item.statusVerifikasi || '-';
         tdStatus.appendChild(spanBadge);
+
+        // Tampilkan badge "Selesai" jika penanganan laporan sudah selesai.
+        if (item.statusPenanganan === 'Selesai') {
+            const spanSelesai = document.createElement('span');
+            spanSelesai.className = 'badge badge--success';
+            spanSelesai.style.marginLeft = '0.25rem';
+            spanSelesai.textContent = 'Selesai';
+            tdStatus.appendChild(spanSelesai);
+        }
         tr.appendChild(tdStatus);
 
         // Update
@@ -93,7 +102,7 @@
             tdUpdate.appendChild(detailLink);
         }
 
-        if (item.updateUrl) {
+        if (item.updateUrl && item.canUpdate !== false) {
             const updateLink = document.createElement('a');
             updateLink.href = item.updateUrl;
             updateLink.className = 'btn btn--outline btn--sm update-btn';
