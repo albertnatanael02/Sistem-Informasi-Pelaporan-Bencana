@@ -11,9 +11,6 @@
     --slate-900: #0f172a;
 
     --red-100: #fee2e2;
-    --red-200: #fecaca;
-    --red-400: #f87171;
-    --red-500: #ef4444;
     --red-600: #dc2626;
     --red-700: #b91c1c;
     --red-950: #450a0a;
@@ -22,24 +19,19 @@
     --amber-100: #fef3c7;
     --amber-200: #fde68a;
     --amber-400: #fbbf24;
-    --amber-500: #f59e0b;
     --amber-600: #d97706;
     --amber-700: #b45309;
     --amber-800: #92400e;
     --amber-950: #451a03;
 
     --emerald-100: #d1fae5;
-    --emerald-400: #34d399;
     --emerald-800: #065f46;
 
     --sky-400: #38bdf8;
     --blue-100: #dbeafe;
     --blue-500: #3b82f6;
     --blue-700: #1d4ed8;
-    --blue-700: #1d4ed8;
     --blue-800: #1e40af;
-    --blue-900: #1e3a8a;
-    --blue-1000: #172554;
 
     --radius-sm: 0.5rem;
     --radius-md: 0.75rem;
@@ -93,20 +85,8 @@ button {
 }
 
 /* ---------- Warna ikon ---------- */
-.text-red {
-    color: var(--red-400);
-}
-
 .text-red-dark {
     color: var(--red-600);
-}
-
-.text-emerald {
-    color: var(--emerald-400);
-}
-
-.text-amber {
-    color: var(--amber-400);
 }
 
 .text-amber-dark {
@@ -183,28 +163,6 @@ button {
     background: linear-gradient(to right, var(--blue-500), var(--blue-800));
     color: var(--slate-200);
     border-color: var(--blue-800);
-}
-
-.btn--glass {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.2);
-    color: #fff;
-    font-weight: 600;
-}
-
-.btn--glass:hover {
-    background: rgba(255, 255, 255, 0.2);
-}
-
-.btn--dark {
-    background: var(--slate-800);
-    color: #fff;
-    font-weight: 600;
-    padding: 0.35rem 1rem;
-}
-
-.btn--dark:hover {
-    background: var(--slate-700);
 }
 
 .btn--amber {
@@ -298,10 +256,6 @@ button {
     gap: 0.75rem;
 }
 
-.navbar__check {
-    display: none;
-}
-
 /* ---------- 3. Hero ---------- */
 .hero {
     background: linear-gradient(135deg, var(--slate-900), var(--slate-800), var(--red-950));
@@ -313,15 +267,24 @@ button {
     display: grid;
     gap: 2rem;
     align-items: center;
+    justify-items: center;
 }
 
-.hero__content>*+* {
-    margin-top: 1.25rem;
+.hero__content {
+    width: 100%;
+    max-width: 52rem;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1.25rem;
 }
 
 .hero h1 {
     font-size: 1.875rem;
     font-weight: 800;
+    text-align: center;
 }
 
 .hero p {
@@ -329,6 +292,7 @@ button {
     font-size: 1rem;
     line-height: 1.7;
     max-width: 42rem;
+    text-align: center;
 }
 
 .hero p strong {
@@ -338,69 +302,10 @@ button {
 .hero__actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
     gap: 0.75rem;
     padding-top: 0.5rem;
-}
-
-.badge-live {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.25rem 0.75rem;
-    border-radius: 999px;
-    background: rgba(239, 68, 68, 0.2);
-    border: 1px solid rgba(248, 113, 113, 0.3);
-    color: var(--red-200);
-    font-size: 0.75rem;
-    font-weight: 600;
-}
-
-.badge-live__dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: var(--red-400);
-    animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-@keyframes ping {
-
-    75%,
-    100% {
-        transform: scale(2);
-        opacity: 0;
-    }
-}
-
-.stats {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-}
-
-.stat {
-    background: rgba(255, 255, 255, 0.1);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    padding: 1.25rem;
-    border-radius: var(--radius-lg);
-}
-
-.stat__icon {
-    font-size: 1.5rem;
-    margin-bottom: 0.5rem;
-}
-
-.stat__value {
-    font-size: 1.875rem;
-    font-weight: 800;
-}
-
-.stat__label {
-    font-size: 0.75rem;
-    color: var(--slate-300);
-    margin-top: 0.25rem;
 }
 
 /* ---------- Card umum ---------- */
@@ -427,13 +332,6 @@ button {
 .card__title--amber {
     color: var(--amber-950);
 }
-
-.card__subtitle {
-    font-size: 0.75rem;
-    color: var(--slate-500);
-}
-
-
 
 /* ---------- 5. Konten utama ---------- */
 .main {
@@ -778,15 +676,6 @@ button {
         padding: 0 1.5rem;
     }
 
-    .topbar__sep,
-    .topbar__official {
-        display: inline;
-    }
-
-    .navbar__check {
-        display: inline-flex;
-    }
-
     .hero h1 {
         font-size: 2.25rem;
     }
@@ -799,13 +688,11 @@ button {
         font-size: 1rem;
     }
 
-    .map-card,
     .card--padded,
     .alert-panel {
         padding: 1.5rem;
     }
 
-    .map-card__header,
     .report-header {
         flex-direction: row;
         align-items: center;
@@ -814,10 +701,6 @@ button {
 
     .search input {
         width: 16rem;
-    }
-
-    #map {
-        height: 20rem;
     }
 
     .footer__inner {
@@ -933,7 +816,7 @@ button {
     }
 
     .hero__grid {
-        grid-template-columns: 7fr 5fr;
+        grid-template-columns: 1fr;
     }
 
     .hero h1 {
