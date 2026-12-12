@@ -32,4 +32,4 @@
         </div>
     </body>
 </html>
-<?php /**PATH C:\Users\alber\OneDrive\Dokumen\Kuliah\RPL\Sistem-Informasi-Pelaporan-Bencana\vendor\laravel\framework\src\Illuminate\Foundation\Exceptions\views/minimal.blade.php ENDPATH**/ ?>
+<?php /**PATH C:\xampp\htdocs\admin_gabunganMasyarakat\Sistem-Informasi-Pelaporan-Bencana\vendor\laravel\framework\src\Illuminate\Foundation\Exceptions\views/minimal.blade.php ENDPATH**/ ?>

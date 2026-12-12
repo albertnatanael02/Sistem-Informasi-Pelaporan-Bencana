@@ -88,4 +88,4 @@
         </div>
     </nav>
 <?php endif; ?>
-<?php /**PATH C:\Users\alber\OneDrive\Dokumen\Kuliah\RPL\Sistem-Informasi-Pelaporan-Bencana\vendor\laravel\framework\src\Illuminate\Pagination\resources\views/bootstrap-5.blade.php ENDPATH**/ ?>
+<?php /**PATH C:\xampp\htdocs\admin_gabunganMasyarakat\Sistem-Informasi-Pelaporan-Bencana\vendor\laravel\framework\src\Illuminate\Pagination\resources\views/bootstrap-5.blade.php ENDPATH**/ ?>
