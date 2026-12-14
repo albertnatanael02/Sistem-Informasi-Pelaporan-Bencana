@@ -146,6 +146,8 @@
             <li><a href="{{ route('admin.petugas.index') }}"><i class="bi bi-person-badge"></i> Data Petugas</a></li>
             <li><a href="{{ route('admin.masyarakat.index') }}"><i class="bi bi-people"></i> Data Masyarakat (NIK)</a></li>
             <li><a href="{{ route('admin.wilayah.index') }}" class="active"><i class="bi bi-geo-alt"></i> Data Wilayah</a></li>
+            <li><a href="{{ route('admin.jenis-bencana.index') }}"><i class="bi bi-exclamation-octagon"></i> Jenis Bencana</a></li>
+            <li><a href="{{ route('admin.sekolah.index') }}"><i class="bi bi-building"></i> Data Sekolah</a></li>
             <li><a href="{{ url('/admin/riwayat') }}"><i class="bi bi-clock-history"></i> Riwayat Laporan</a></li>
         </ul>
     </div>

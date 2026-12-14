@@ -19,25 +19,25 @@ class JenisBencanaSeeder extends Seeder
             ['deskripsi' => 'Bencana alam seperti banjir, longsor, gempa']
         );
 
-        $kategoriKesehatan = KategoriBencana::updateOrCreate(
-            ['nama_kategori' => 'Kesehatan'],
-            ['deskripsi' => 'Kasus kesehatan seperti keracunan MBG, wabah penyakit']
+        $kategoriNonAlam = KategoriBencana::updateOrCreate(
+            ['nama_kategori' => 'Bencana Non-Alam'],
+            ['deskripsi' => 'Bencana non-alam seperti kebakaran, keracunan MBG, dan wabah penyakit']
         );
 
         $kategoriSosial = KategoriBencana::updateOrCreate(
-            ['nama_kategori' => 'Sosial & Lainnya'],
-            ['deskripsi' => 'Kejadian sosial dan darurat lainnya']
+            ['nama_kategori' => 'Bencana Sosial'],
+            ['deskripsi' => 'Bencana sosial seperti konflik sosial']
         );
 
         $data = [
-            ['id_kategori' => $kategoriAlam->id_kategori,      'nama_bencana' => 'Banjir',                 'jika_mbg' => false],
-            ['id_kategori' => $kategoriAlam->id_kategori,      'nama_bencana' => 'Tanah Longsor',          'jika_mbg' => false],
-            ['id_kategori' => $kategoriAlam->id_kategori,      'nama_bencana' => 'Gempa Bumi',             'jika_mbg' => false],
-            ['id_kategori' => $kategoriAlam->id_kategori,      'nama_bencana' => 'Angin Puting Beliung',   'jika_mbg' => false],
-            ['id_kategori' => $kategoriKesehatan->id_kategori, 'nama_bencana' => 'Keracunan MBG',          'jika_mbg' => true],
-            ['id_kategori' => $kategoriKesehatan->id_kategori, 'nama_bencana' => 'Kebakaran',              'jika_mbg' => false],
-            ['id_kategori' => $kategoriKesehatan->id_kategori, 'nama_bencana' => 'Wabah Penyakit',         'jika_mbg' => false],
-            ['id_kategori' => $kategoriSosial->id_kategori,    'nama_bencana' => 'Konflik Sosial',         'jika_mbg' => false],
+            ['id_kategori' => $kategoriAlam->id_kategori,    'nama_bencana' => 'Banjir',                 'jika_mbg' => false],
+            ['id_kategori' => $kategoriAlam->id_kategori,    'nama_bencana' => 'Tanah Longsor',          'jika_mbg' => false],
+            ['id_kategori' => $kategoriAlam->id_kategori,    'nama_bencana' => 'Gempa Bumi',             'jika_mbg' => false],
+            ['id_kategori' => $kategoriAlam->id_kategori,    'nama_bencana' => 'Angin Puting Beliung',   'jika_mbg' => false],
+            ['id_kategori' => $kategoriNonAlam->id_kategori, 'nama_bencana' => 'Keracunan MBG',          'jika_mbg' => true],
+            ['id_kategori' => $kategoriNonAlam->id_kategori, 'nama_bencana' => 'Kebakaran',              'jika_mbg' => false],
+            ['id_kategori' => $kategoriNonAlam->id_kategori, 'nama_bencana' => 'Wabah Penyakit',         'jika_mbg' => false],
+            ['id_kategori' => $kategoriSosial->id_kategori,  'nama_bencana' => 'Konflik Sosial',         'jika_mbg' => false],
         ];
 
         foreach ($data as $item) {

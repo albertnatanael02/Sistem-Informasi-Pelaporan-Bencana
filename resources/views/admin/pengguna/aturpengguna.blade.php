@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -6,113 +6,7 @@
     <title>Kelola Data Masyarakat - SIPD Bencana</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <style>
-        body {
-            background-color: #F4F7FA;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-        }
-        .sidebar {
-            width: 265px;
-            min-height: 100vh;
-            background-color: #112A4A;
-            color: #FFFFFF;
-            position: fixed;
-            top: 0;
-            left: 0;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            z-index: 100;
-        }
-        .sidebar-brand {
-            padding: 24px 20px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        .logo-circle {
-            width: 40px;
-            height: 40px;
-            background-color: #E65100;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 2px solid #FFFFFF;
-            flex-shrink: 0;
-        }
-        .nav-menu {
-            padding: 16px 12px;
-            list-style: none;
-            margin: 0;
-        }
-        .nav-menu li { margin-bottom: 6px; }
-        .nav-menu a, .nav-menu button.nav-link-btn {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 11px 16px;
-            color: #CBD5E1;
-            text-decoration: none;
-            border-radius: 8px;
-            font-size: 0.92rem;
-            font-weight: 500;
-            transition: all 0.2s;
-            width: 100%;
-            background: transparent;
-            border: none;
-            text-align: left;
-        }
-        .nav-menu a:hover, .nav-menu button.nav-link-btn:hover {
-            background-color: rgba(255, 255, 255, 0.08);
-            color: #FFFFFF;
-        }
-        .nav-menu a.active {
-            background-color: #1565C0;
-            color: #FFFFFF;
-            font-weight: 600;
-        }
-        .sidebar-footer {
-            padding: 16px 12px;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        .main-wrapper {
-            margin-left: 265px;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        .topbar {
-            background-color: #FFFFFF;
-            height: 70px;
-            padding: 0 32px;
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            border-bottom: 1px solid #E2E8F0;
-        }
-        .content-area { padding: 28px 32px; }
-        .card-sipd {
-            background: #FFFFFF;
-            border: 1px solid #E2E8F0;
-            border-radius: 12px;
-            padding: 24px;
-            box-shadow: 0 2px 8px rgba(17, 42, 74, 0.03);
-        }
-        .btn-sipd {
-            background-color: #1565C0;
-            border-color: #1565C0;
-            color: #FFFFFF;
-            font-weight: 600;
-        }
-        .btn-sipd:hover {
-            background-color: #0D47A1;
-            border-color: #0D47A1;
-            color: #FFFFFF;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ asset('css/admin-master.css') }}">
 </head>
 <body>
 
@@ -136,6 +30,8 @@
             <li><a href="{{ route('admin.petugas.index') }}"><i class="bi bi-person-badge"></i> Data Petugas</a></li>
             <li><a href="{{ route('admin.masyarakat.index') }}" class="active"><i class="bi bi-people"></i> Data Masyarakat (NIK)</a></li>
             <li><a href="{{ url('/admin/wilayah') }}"><i class="bi bi-geo-alt"></i> Data Wilayah</a></li>
+            <li><a href="{{ route('admin.jenis-bencana.index') }}"><i class="bi bi-exclamation-octagon"></i> Jenis Bencana</a></li>
+            <li><a href="{{ url('/admin/sekolah') }}"><i class="bi bi-building"></i> Data Sekolah</a></li>
             <li><a href="{{ route('riwayat.index') }}"><i class="bi bi-clock-history"></i> Riwayat Laporan</a></li>
         </ul>
     </div>
@@ -278,6 +174,7 @@
                                         </form>
 
                                         <!-- Tombol Edit -->
+                                        <!-- Tombol Edit -->
                                         <button type="button"
                                             class="btn btn-sm btn-outline-primary btn-edit-user"
                                             title="Edit NIK / Nama"
@@ -288,6 +185,15 @@
                                             data-nama="{{ $u->nama_masyarakat }}">
                                             <i class="bi bi-pencil-square"></i>
                                         </button>
+
+                                        <!-- Tombol Hapus Masyarakat -->
+                                        <form method="POST" action="{{ route('admin.masyarakat.destroy', $u->id_masyarakat) }}" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus permanen akun warga {{ $u->nama_masyarakat }} ({{ $nik_display }})?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus Akun">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>

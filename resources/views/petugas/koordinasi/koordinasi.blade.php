@@ -5,36 +5,40 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Koordinasi Eksternal - SIPB</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="stylesheet" href="{{ asset('assets/css/petugas.css') }}">
 </head>
-<body class="bg-gray-100 min-h-screen">
 
-    <div class="max-w-6xl mx-auto px-6 py-8">
+<body>
 
-        <div class="mb-6">
-            <a href="{{ route('petugas.dashboard') }}"
-               class="text-blue-600 hover:underline">
-                ← Kembali ke Dashboard
-            </a>
+<div class="layout">
 
-            <h1 class="text-2xl font-bold text-gray-800 mt-4">
-                Koordinasi Eksternal
-            </h1>
+    <!-- Sidebar -->
+    @include('petugas.partials.sidebar')
 
-            <p class="text-gray-500 mt-1">
+    <!-- Konten Utama -->
+    <main class="content">
+
+        <!-- Header -->
+        <header class="header">
+            <h2>Koordinasi Eksternal</h2>
+
+            <p>
                 Catat koordinasi dengan instansi terkait dalam penanganan bencana.
             </p>
-        </div>
+        </header>
 
+        <!-- Pesan Berhasil -->
         @if(session('success'))
-            <div class="bg-green-100 text-green-700 p-4 rounded-lg mb-5">
+            <div class="message success">
                 {{ session('success') }}
             </div>
         @endif
 
+        <!-- Pesan Error -->
         @if($errors->any())
-            <div class="bg-red-100 text-red-700 p-4 rounded-lg mb-5">
-                <ul class="list-disc pl-5">
+            <div class="message error">
+                <ul>
                     @foreach($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
@@ -43,32 +47,28 @@
         @endif
 
         <!-- Form Tambah Koordinasi -->
-        <div class="bg-white rounded-xl shadow p-6 mb-8">
+        <section class="form-box">
 
-            <h2 class="text-lg font-semibold mb-5">
-                Tambah Koordinasi
-            </h2>
+            <h3>Tambah Koordinasi</h3>
 
             @if($laporan->isEmpty())
-                <div class="bg-yellow-50 text-yellow-700 p-4 rounded-lg">
+
+                <div class="message warning">
                     Belum ada penanganan aktif yang dapat dikoordinasikan.
                 </div>
+
             @else
+
                 <form action="{{ route('petugas.koordinasi.store') }}"
                       method="POST"
-                      class="space-y-4">
+                      class="coord-form">
 
                     @csrf
 
-                    <div>
-                        <label class="block text-sm font-medium mb-2">
-                            Laporan yang Ditangani
-                        </label>
+                    <div class="form-group">
+                        <label>Laporan yang Ditangani</label>
 
-                        <select name="id_penanganan"
-                                required
-                                class="w-full border rounded-lg px-4 py-2">
-
+                        <select name="id_penanganan" required>
                             <option value="">-- Pilih Laporan --</option>
 
                             @foreach($laporan as $item)
@@ -77,116 +77,99 @@
                                     {{ $item->kode_unik }} - {{ $item->judul_laporan }}
                                 </option>
                             @endforeach
-
                         </select>
                     </div>
 
-                    <div>
-                        <label class="block text-sm font-medium mb-2">
-                            Nama Instansi
-                        </label>
+                    <div class="form-group">
+                        <label>Nama Instansi</label>
 
                         <input type="text"
                                name="nama_instansi"
                                value="{{ old('nama_instansi') }}"
                                placeholder="Contoh: BPBD Kabupaten Bandung"
-                               required
-                               class="w-full border rounded-lg px-4 py-2">
+                               required>
                     </div>
 
-                    <div>
-                        <label class="block text-sm font-medium mb-2">
-                            Peran Bantuan
-                        </label>
+                    <div class="form-group">
+                        <label>Peran Bantuan</label>
 
                         <textarea name="peran_bantuan"
                                   rows="3"
                                   required
-                                  placeholder="Jelaskan bantuan atau peran instansi..."
-                                  class="w-full border rounded-lg px-4 py-2">{{ old('peran_bantuan') }}</textarea>
+                                  placeholder="Jelaskan bantuan atau peran instansi...">{{ old('peran_bantuan') }}</textarea>
                     </div>
 
-                    <div>
-                        <label class="block text-sm font-medium mb-2">
-                            Tanggal Koordinasi
-                        </label>
+                    <div class="form-group">
+                        <label>Tanggal Koordinasi</label>
 
                         <input type="date"
                                name="tanggal_koordinasi"
                                value="{{ old('tanggal_koordinasi', date('Y-m-d')) }}"
-                               required
-                               class="w-full border rounded-lg px-4 py-2">
+                               required>
                     </div>
 
-                    <button type="submit"
-                            class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
+                    <button type="submit" class="save-button">
                         Simpan Koordinasi
                     </button>
 
                 </form>
+
             @endif
-        </div>
+
+        </section>
 
         <!-- Riwayat Koordinasi -->
-        <div class="bg-white rounded-xl shadow p-6">
+        <section class="table-box">
 
-            <h2 class="text-lg font-semibold mb-5">
-                Riwayat Koordinasi
-            </h2>
+            <h3>Riwayat Koordinasi</h3>
 
-            <div class="overflow-x-auto">
+            <div class="table-scroll">
 
-                <table class="w-full text-sm text-left">
-
-                    <thead class="bg-gray-100 text-gray-600">
+                <table>
+                    <thead>
                         <tr>
-                            <th class="p-3">No</th>
-                            <th class="p-3">Kode Laporan</th>
-                            <th class="p-3">Instansi</th>
-                            <th class="p-3">Peran Bantuan</th>
-                            <th class="p-3">Tanggal</th>
+                            <th>No</th>
+                            <th>Kode Laporan</th>
+                            <th>Instansi</th>
+                            <th>Peran Bantuan</th>
+                            <th>Tanggal</th>
                         </tr>
                     </thead>
 
-                    <tbody class="divide-y">
+                    <tbody>
 
                         @forelse($koordinasi as $index => $item)
                             <tr>
-                                <td class="p-3">{{ $index + 1 }}</td>
+                                <td>{{ $index + 1 }}</td>
 
-                                <td class="p-3 font-medium">
-                                    {{ $item->kode_unik }}
-                                </td>
+                                <td>{{ $item->kode_unik }}</td>
 
-                                <td class="p-3">
-                                    {{ $item->nama_instansi }}
-                                </td>
+                                <td>{{ $item->nama_instansi }}</td>
 
-                                <td class="p-3">
-                                    {{ $item->peran_bantuan }}
-                                </td>
+                                <td>{{ $item->peran_bantuan }}</td>
 
-                                <td class="p-3">
+                                <td>
                                     {{ \Carbon\Carbon::parse($item->tanggal_koordinasi)->format('d-m-Y') }}
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5"
-                                    class="p-6 text-center text-gray-500">
+                                <td colspan="5" class="empty">
                                     Belum ada riwayat koordinasi.
                                 </td>
                             </tr>
                         @endforelse
 
                     </tbody>
-
                 </table>
 
             </div>
-        </div>
 
-    </div>
+        </section>
+
+    </main>
+
+</div>
 
 </body>
 </html>

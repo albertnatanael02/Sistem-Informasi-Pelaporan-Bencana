@@ -3,126 +3,171 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Detail Laporan</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Laporan - SIPB</title>
+
+    <link rel="stylesheet" href="{{ asset('assets/css/petugas.css') }}">
 </head>
 
-<body class="bg-slate-100 p-8">
+<body>
 
-    <div class="max-w-4xl mx-auto">
+<div class="layout">
 
-        <a href="{{ route('petugas.verifikasi') }}"
-           class="text-blue-600 hover:underline">
-            ← Kembali ke Verifikasi
-        </a>
+    <!-- Sidebar -->
+    @include('petugas.partials.sidebar')
 
-        <div class="bg-white rounded-xl shadow p-6 mt-5">
+    <!-- Konten Utama -->
+    <main class="content">
 
-            <h1 class="text-2xl font-bold mb-6">
-                Detail Laporan
-            </h1>
+        <!-- Header -->
+        <header class="header">
+            <h2>Detail Laporan</h2>
+            <p>Periksa informasi laporan sebelum melakukan verifikasi.</p>
+        </header>
 
-            @if(session('success'))
-                <div class="bg-green-100 text-green-700 p-3 rounded-lg mb-5">
-                    {{ session('success') }}
+        <!-- Pesan Berhasil -->
+        @if(session('success'))
+            <div class="message success">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        <!-- Pesan Error -->
+        @if(session('error'))
+            <div class="message error">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        @if($errors->any())
+            <div class="message error">
+                <ul>
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <!-- Informasi Laporan -->
+        <section class="form-box">
+
+            <h3>Informasi Laporan</h3>
+
+            <div class="report-detail">
+
+                <div class="detail-item">
+                    <span>Kode Laporan</span>
+                    <strong>{{ $laporan->kode_unik }}</strong>
                 </div>
-            @endif
 
-            @if(session('error'))
-                <div class="bg-red-100 text-red-700 p-3 rounded-lg mb-5">
-                    {{ session('error') }}
-                </div>
-            @endif
-
-            <div class="space-y-4">
-
-                <div>
-                    <p class="text-slate-500 text-sm">Kode Laporan</p>
-                    <p class="font-semibold">{{ $laporan->kode_unik }}</p>
+                <div class="detail-item">
+                    <span>Judul Laporan</span>
+                    <strong>{{ $laporan->judul_laporan }}</strong>
                 </div>
 
-                <div>
-                    <p class="text-slate-500 text-sm">Judul Laporan</p>
-                    <p class="font-semibold">{{ $laporan->judul_laporan }}</p>
-                </div>
-
-                <div>
-                    <p class="text-slate-500 text-sm">Deskripsi</p>
+                <div class="detail-item">
+                    <span>Deskripsi</span>
                     <p>{{ $laporan->deskripsi }}</p>
                 </div>
 
-                <div>
-                    <p class="text-slate-500 text-sm">Alamat Lokasi</p>
+                <div class="detail-item">
+                    <span>Alamat Lokasi</span>
                     <p>{{ $laporan->alamat_lokasi }}</p>
                 </div>
 
-                <div>
-                    <p class="text-slate-500 text-sm">Tanggal Kejadian</p>
+                <div class="detail-item">
+                    <span>Tanggal Kejadian</span>
                     <p>{{ $laporan->tanggal_kejadian }}</p>
                 </div>
 
-                <div>
-                    <p class="text-slate-500 text-sm">Waktu Kejadian</p>
+                <div class="detail-item">
+                    <span>Waktu Kejadian</span>
                     <p>{{ $laporan->waktu_kejadian }}</p>
                 </div>
 
-                <div>
-                    <p class="text-slate-500 text-sm">Status Verifikasi</p>
-                    <p class="font-semibold">
-                        {{ $laporan->status_verifikasi }}
-                    </p>
+                <div class="detail-item">
+                    <span>Status Verifikasi</span>
+                    <strong>{{ $laporan->status_verifikasi }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Tingkat Keparahan</span>
+                    <strong>
+                        {{ $laporan->tingkat_keparahan ?: 'Belum ditetapkan (menunggu verifikasi petugas)' }}
+                    </strong>
                 </div>
 
             </div>
 
             @if($laporan->status_verifikasi === 'Menunggu Verifikasi')
 
-                <hr class="my-6">
+                <div class="section-divider"></div>
 
-                <h2 class="text-lg font-bold mb-4">
-                    Tindakan Verifikasi
-                </h2>
+                <h3>Tindakan Verifikasi</h3>
 
-                <!-- Form untuk menyetujui laporan -->
+                <!-- Form Setujui -->
                 <form action="{{ route('petugas.verifikasi.setujui', $laporan->id_laporan) }}"
                       method="POST"
-                      onsubmit="return confirm('Apakah kamu yakin ingin menyetujui laporan ini?')">
+                      onsubmit="return confirm('Apakah kamu yakin ingin menyetujui laporan ini?')"
+                      class="verification-form">
 
                     @csrf
 
-                    <button type="submit"
-                            class="bg-green-600 text-white px-5 py-3 rounded-lg hover:bg-green-700">
+                    <div class="form-group">
+                        <label for="tingkat_keparahan">
+                            Tingkat Keparahan
+                        </label>
+
+                        <select name="tingkat_keparahan"
+                                id="tingkat_keparahan"
+                                required>
+
+                            <option value="">-- Pilih Tingkat Keparahan --</option>
+
+                            @foreach(['Rendah', 'Sedang', 'Tinggi'] as $tingkat)
+                                <option value="{{ $tingkat }}"
+                                    {{ old('tingkat_keparahan') === $tingkat ? 'selected' : '' }}>
+                                    {{ $tingkat }}
+                                </option>
+                            @endforeach
+
+                        </select>
+
+                        @error('tingkat_keparahan')
+                            <p class="field-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <button type="submit" class="approve-button">
                         Setujui Laporan
                     </button>
 
                 </form>
 
-                <!-- Form untuk menolak laporan -->
+                <!-- Form Tolak -->
                 <form action="{{ route('petugas.verifikasi.tolak', $laporan->id_laporan) }}"
                       method="POST"
-                      class="mt-6">
+                      class="verification-form reject-form">
 
                     @csrf
 
-                    <label class="block font-semibold mb-2">
-                        Alasan Penolakan
-                    </label>
+                    <div class="form-group">
+                        <label>Alasan Penolakan</label>
 
-                    <textarea name="alasan_penolakan"
-                              rows="4"
-                              required
-                              class="w-full border rounded-lg p-3"
-                              placeholder="Tuliskan alasan penolakan laporan...">{{ old('alasan_penolakan') }}</textarea>
+                        <textarea name="alasan_penolakan"
+                                  rows="4"
+                                  required
+                                  placeholder="Tuliskan alasan penolakan laporan...">{{ old('alasan_penolakan') }}</textarea>
 
-                    @error('alasan_penolakan')
-                        <p class="text-red-600 text-sm mt-1">
-                            {{ $message }}
-                        </p>
-                    @enderror
+                        @error('alasan_penolakan')
+                            <p class="field-error">{{ $message }}</p>
+                        @enderror
+                    </div>
 
                     <button type="submit"
                             onclick="return confirm('Apakah kamu yakin ingin menolak laporan ini?')"
-                            class="bg-red-600 text-white px-5 py-3 rounded-lg hover:bg-red-700 mt-3">
+                            class="reject-button">
                         Tolak Laporan
                     </button>
 
@@ -130,20 +175,18 @@
 
             @else
 
-                <div class="mt-6 bg-slate-100 p-4 rounded-lg">
-                    <p class="font-semibold text-slate-700">
-                        Laporan ini sudah diproses.
-                    </p>
-                    <p class="text-sm text-slate-600">
-                        Tindakan verifikasi tidak tersedia lagi.
-                    </p>
+                <div class="processed">
+                    <strong>Laporan ini sudah diproses.</strong>
+                    <p>Tindakan verifikasi tidak tersedia lagi.</p>
                 </div>
 
             @endif
 
-        </div>
+        </section>
 
-    </div>
+    </main>
+
+</div>
 
 </body>
 </html>

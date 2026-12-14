@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
+use Illuminate\Database\QueryException;
+
 class PetugasController extends Controller
 {
     public function index(Request $request)
@@ -134,6 +136,29 @@ class PetugasController extends Controller
         }
 
         return redirect()->route('admin.petugas.index')->with('success', 'Password petugas berhasil direset menjadi sama dengan Username/NIP-nya!');
+    }
+    // Tambahkan method ini di dalam class PetugasController (misalnya di bawah resetPassword):
+    public function destroy($id)
+    {
+        $id_petugas = (int) $id;
+
+        try {
+            $deleted = DB::table('petugas')
+                ->where('id_petugas', $id_petugas)
+                ->delete();
+
+            if (!$deleted) {
+                return back()->with('error', 'Data petugas tidak ditemukan.');
+            }
+
+            return redirect()->route('admin.petugas.index')
+                ->with('success', 'Akun petugas berhasil dihapus permanen!');
+        } catch (QueryException $e) {
+            if ($e->getCode() === '23503') {
+                return back()->with('error', 'Gagal menghapus: Petugas ini sudah tercatat menangani laporan bencana. Ubah statusnya menjadi Nonaktif saja.');
+            }
+            return back()->with('error', 'Terjadi kesalahan saat menghapus: ' . $e->getMessage());
+        }
     }
 
     public function ajaxWilayah(Request $request)

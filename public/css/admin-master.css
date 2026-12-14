@@ -1,0 +1,188 @@
+
+
+body {
+    background-color: #F4F7FA;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #1e293b;
+    margin: 0;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 265px;
+    min-height: 100vh;
+    background-color: #112A4A;
+    color: #FFFFFF;
+    position: fixed;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    z-index: 1000;
+}
+
+.sidebar-brand {
+    padding: 24px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.logo-circle,
+.brand-icon {
+    width: 40px;
+    height: 40px;
+    background-color: #E65100;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #FFFFFF;
+    color: #FFFFFF;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+.nav-menu {
+    padding: 16px 12px;
+    list-style: none;
+    margin: 0;
+}
+
+.nav-menu li {
+    margin-bottom: 6px;
+}
+
+.nav-menu a,
+.nav-menu button.nav-link-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 16px;
+    color: #CBD5E1;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    width: 100%;
+    background: transparent;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+}
+
+.nav-menu a:hover,
+.nav-menu button.nav-link-btn:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+}
+
+.nav-menu a.active {
+    background-color: #1565C0;
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.sidebar-footer {
+    padding: 16px 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.85rem;
+}
+
+/* Main Content & Topbar (Standar Pengguna, Petugas, Wilayah) */
+.main-wrapper,
+.main-content {
+    margin-left: 265px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    background-color: #FFFFFF;
+    height: 70px;
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    border-bottom: 1px solid #E2E8F0;
+}
+
+.content-area {
+    padding: 28px 32px;
+}
+
+/* Cards & Panels (Menyamakan .card-panel milik Sekolah ke .card-sipd) */
+.card-sipd,
+.card-panel,
+.card-box,
+.master-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(17, 42, 74, 0.03);
+}
+
+/* Buttons */
+.btn-sipd,
+.btn-primary-sipd {
+    background-color: #1565C0;
+    border-color: #1565C0;
+    color: #FFFFFF;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+.btn-sipd:hover,
+.btn-primary-sipd:hover {
+    background-color: #0D47A1;
+    border-color: #0D47A1;
+    color: #FFFFFF;
+}
+
+/* Tables & Tabs */
+.table {
+    vertical-align: middle;
+}
+
+.table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.nav-pills .nav-link {
+    color: #475569;
+    font-weight: 600;
+    font-size: 0.85rem;
+    border-radius: 8px;
+}
+
+.nav-pills .nav-link.active {
+    background-color: #1565C0;
+    color: #FFFFFF;
+}
+
+/* Responsive */
+@media (max-width: 991.98px) {
+    .sidebar {
+        position: static;
+        width: 100%;
+        min-height: auto;
+    }
+    .main-wrapper,
+    .main-content {
+        margin-left: 0;
+    }
+    .content-area {
+        padding: 16px;
+    }
+}

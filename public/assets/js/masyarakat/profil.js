@@ -4,6 +4,7 @@
     const form = document.getElementById('form-profil');
     const nikInput = document.getElementById('nik');
     const hpInput = document.getElementById('no_hp');
+    const passwordInput = document.getElementById('password');
 
     if (!form) return;
 
@@ -49,6 +50,26 @@
                 hpInput.classList.remove('error');
                 const hpError = hpInput.parentElement.querySelector('.error-text');
                 if (hpError) hpError.textContent = '';
+            }
+        }
+
+        // Validasi Kata Sandi Baru (opsional, minimal 8 karakter)
+        if (passwordInput.value.trim()) {
+            const passwordVal = passwordInput.value;
+            if (passwordVal.length < 8) {
+                passwordInput.classList.add('error');
+                isValid = false;
+                let passwordError = passwordInput.parentElement.querySelector('.error-text');
+                if (!passwordError) {
+                    passwordError = document.createElement('span');
+                    passwordError.className = 'error-text';
+                    passwordInput.parentElement.appendChild(passwordError);
+                }
+                passwordError.textContent = 'Kata sandi minimal 8 karakter.';
+            } else {
+                passwordInput.classList.remove('error');
+                const passwordError = passwordInput.parentElement.querySelector('.error-text');
+                if (passwordError) passwordError.textContent = '';
             }
         }
 

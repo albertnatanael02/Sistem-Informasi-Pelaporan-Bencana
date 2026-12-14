@@ -15,7 +15,7 @@
 
     function renderTable(data) {
         if (data.length === 0) {
-            reportTableBody.innerHTML = `<tr><td colspan="4" style="text-align: center; padding: 2rem; color: var(--slate-500);">Tidak ada data laporan ditemukan.</td></tr>`;
+            reportTableBody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 2rem; color: var(--slate-500);">Tidak ada data laporan ditemukan.</td></tr>`;
             paginationContainer.innerHTML = '';
             return;
         }
@@ -43,6 +43,11 @@
                 <td><span class="status ${item.status === 'Selesai' ? 'status--done' : 'status--process'}">
                     ${item.status === 'Selesai' ? '<i class="fa-solid fa-check"></i> ' + item.status : '<span class="status__dot"></span> ' + item.status}
                 </span></td>
+                <td class="cell-action">
+                    <a href="${item.detailUrl}" class="btn btn--outline btn--xs">
+                        <i class="fa-solid fa-circle-info"></i> Detail
+                    </a>
+                </td>
             </tr>`;
         }).join('');
 

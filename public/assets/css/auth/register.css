@@ -59,9 +59,9 @@ body {
     background: linear-gradient(135deg, var(--slate-200) 0%, var(--red-400) 100%);
     min-height: 100vh;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
-    padding: 1rem;
+    padding: 2rem 1rem;
 }
 
 .register-container {
@@ -69,6 +69,7 @@ body {
     background: var(--red-200);
     backdrop-filter: blur(10px);
     padding: 3rem;
+    margin: auto;
     border-radius: var(--radius-lg);
     box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
     width: 100%;
@@ -97,18 +98,21 @@ body {
     margin-bottom: 0.625rem;
 }
 
-.register-container input {
+.register-container input,
+.register-container select {
     width: 100%;
     padding: 0.875rem 1.125rem;
     border: 1.5px solid var(--slate-200);
     border-radius: var(--radius-md);
     font-size: 1rem;
+    font-family: inherit;
     color: var(--slate-900);
     background-color: white;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.register-container input:focus {
+.register-container input:focus,
+.register-container select:focus {
     outline: none;
     border-color: var(--blue-500);
     box-shadow: 0 0 0 4px var(--blue-100);
@@ -117,6 +121,29 @@ body {
 
 .register-container input::placeholder {
     color: var(--slate-400);
+}
+
+.register-container select:disabled {
+    background-color: var(--slate-100);
+    color: var(--slate-500);
+    cursor: not-allowed;
+    transform: none;
+}
+
+.section-title {
+    margin: 1.75rem 0 1rem;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--slate-800);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.field-hint {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.75rem;
+    color: var(--slate-500);
 }
 
 .register-container button {
