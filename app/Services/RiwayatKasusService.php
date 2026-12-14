@@ -35,6 +35,7 @@ class RiwayatKasusService
             'jenis' => $item->jenisBencana?->nama_bencana ?? 'Lainnya',
             'lokasi' => $this->formatLokasi($item),
             'status' => $item->status_penanganan,
+            'detailUrl' => route('riwayat.detail', $item->id_laporan),
         ];
     }
 

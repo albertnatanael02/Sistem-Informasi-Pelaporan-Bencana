@@ -6,119 +6,7 @@
     <title>Dashboard Admin - SIPD Bencana</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <style>
-        body {
-            background-color: #F4F7FA;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-        }
-        .sidebar {
-            width: 265px;
-            min-height: 100vh;
-            background-color: #112A4A;
-            color: #FFFFFF;
-            position: fixed;
-            top: 0;
-            left: 0;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            z-index: 100;
-        }
-        .sidebar-brand {
-            padding: 24px 20px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        .logo-circle {
-            width: 40px;
-            height: 40px;
-            background-color: #E65100;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 2px solid #FFFFFF;
-            flex-shrink: 0;
-        }
-        .nav-menu {
-            padding: 16px 12px;
-            list-style: none;
-            margin: 0;
-        }
-        .nav-menu li {
-            margin-bottom: 6px;
-        }
-        .nav-menu a, .nav-menu button.nav-link-btn {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 11px 16px;
-            color: #CBD5E1;
-            text-decoration: none;
-            border-radius: 8px;
-            font-size: 0.92rem;
-            font-weight: 500;
-            transition: all 0.2s;
-            width: 100%;
-            background: transparent;
-            border: none;
-            text-align: left;
-        }
-        .nav-menu a:hover, .nav-menu button.nav-link-btn:hover {
-            background-color: rgba(255, 255, 255, 0.08);
-            color: #FFFFFF;
-        }
-        .nav-menu a.active {
-            background-color: #1565C0;
-            color: #FFFFFF;
-            font-weight: 600;
-        }
-        .sidebar-footer {
-            padding: 16px 12px;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        .main-wrapper {
-            margin-left: 265px;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        .topbar {
-            background-color: #FFFFFF;
-            height: 70px;
-            padding: 0 32px;
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            border-bottom: 1px solid #E2E8F0;
-        }
-        .content-area {
-            padding: 28px 32px;
-        }
-        .stat-card {
-            background: #FFFFFF;
-            border: 1px solid #E2E8F0;
-            border-radius: 12px;
-            padding: 22px;
-            box-shadow: 0 2px 8px rgba(17, 42, 74, 0.03);
-            transition: transform 0.15s;
-        }
-        .stat-card:hover {
-            transform: translateY(-2px);
-        }
-        .icon-box {
-            width: 48px;
-            height: 48px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.4rem;
-        }
-    </style>
+   <link rel="stylesheet" href="{{ asset('css/admin-master.css') }}">
 </head>
 <body>
 
@@ -159,6 +47,10 @@
                 </a>
             </li>
             <li>
+                <a href="{{ route('admin.jenis-bencana.index') }}"><i class="bi bi-exclamation-octagon"></i> Jenis Bencana</a></li>
+            <li>
+                <a href="{{ url('/admin/sekolah') }}"><i class="bi bi-building"></i> Data Sekolah</a></li>
+            <li>
                 <a href="{{ route('riwayat.index') }}">
                     <i class="bi bi-clock-history"></i> Riwayat Laporan
                 </a>
@@ -187,15 +79,22 @@
 <!-- Main Content -->
 <div class="main-wrapper">
     <header class="topbar">
-        <div class="d-flex align-items-center gap-3">
+        <button type="button"
+            class="btn btn-light border-0 bg-transparent d-flex align-items-center gap-3 text-start py-1 px-2 rounded-3"
+            data-bs-toggle="modal"
+            data-bs-target="#modalEditAdmin"
+            title="Klik untuk edit profil & password admin">
             <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center fw-bold" style="width: 40px; height: 40px;">
                 <i class="bi bi-person-fill fs-5"></i>
             </div>
             <div class="lh-sm">
-                <div class="fw-bold text-dark small">{{ session('nama') ?? auth()->user()->nama ?? 'Administrator' }}</div>
+                <div class="fw-bold text-dark small">
+                    {{ session('nama') ?? auth()->user()->nama_admin ?? 'Administrator' }}
+                    <i class="bi bi-pencil-fill text-muted ms-1" style="font-size: 0.65rem;"></i>
+                </div>
                 <div class="text-muted" style="font-size: 0.75rem;">Administrator Sistem</div>
             </div>
-        </div>
+        </button>
     </header>
 
     <main class="content-area">

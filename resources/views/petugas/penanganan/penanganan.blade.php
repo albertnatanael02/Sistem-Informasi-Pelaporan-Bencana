@@ -1,140 +1,151 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Status Penanganan Laporan</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 30px;
-            background: #f5f6fa;
-        }
+    <title>Status Penanganan Laporan - SIPB</title>
 
-        h1 {
-            color: #222;
-        }
-
-        a {
-            text-decoration: none;
-            color: #2563eb;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-            margin-top: 20px;
-        }
-
-        th, td {
-            padding: 12px;
-            border: 1px solid #ddd;
-            text-align: left;
-        }
-
-        th {
-            background: #e5e7eb;
-        }
-
-        .kosong {
-            text-align: center;
-            padding: 25px;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ asset('assets/css/petugas.css') }}">
 </head>
+
 <body>
 
-    
-    <h1>Status Penanganan Laporan</h1>
+<div class="layout">
 
-    <a href="{{ route('petugas.dashboard') }}">Kembali ke Dashboard</a>
+    <!-- Sidebar -->
+    @include('petugas.partials.sidebar')
 
-    @if (session('success'))
-        <p style="color: green;">
-            {{ session('success') }}
-        </p>
-    @endif
+    <!-- Konten Utama -->
+    <main class="content">
 
-    @if ($errors->any())
-        <div style="color: red;">
-            @foreach ($errors->all() as $error)
-                <p>{{ $error }}</p>
-            @endforeach
-        </div>
-    @endif
+        <!-- Header -->
+        <header class="header">
+            <h2>Status Penanganan Laporan</h2>
+            <p>
+                Pantau dan perbarui proses penanganan laporan bencana.
+            </p>
+        </header>
 
-    <table border="1" cellpadding="10" cellspacing="0">
-        <thead>
-            <tr>
-                <th>Kode Laporan</th>
-                <th>Judul Laporan</th>
-                <th>Lokasi</th>
-                <th>Keparahan</th>
-                <th>Status Penanganan</th>
-                <th>Perbarui Penanganan</th>
-            </tr>
-        </thead>
+        <!-- Pesan Berhasil -->
+        @if(session('success'))
+            <div class="message success">
+                {{ session('success') }}
+            </div>
+        @endif
 
-        <tbody>
-            @forelse ($laporan as $item)
-                <tr>
-                    <td>{{ $item->kode_unik }}</td>
-                    <td>{{ $item->judul_laporan }}</td>
-                    <td>{{ $item->alamat_lokasi }}</td>
-                    <td>{{ $item->tingkat_keparahan }}</td>
-                    <td>{{ $item->status_penanganan }}</td>
+        <!-- Pesan Error -->
+        @if($errors->any())
+            <div class="message error">
+                <ul>
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
-                    <td>
-                        @if ($item->status_penanganan !== 'Selesai')
-                            <form
-                                method="POST"
-                                action="{{ route('petugas.penanganan.update', $item->id_laporan) }}"
-                            >
-                                @csrf
+        <!-- Tabel Penanganan -->
+        <section class="table-box">
 
-                                <select name="status_penanganan" required>
-                                    @if ($item->status_penanganan === 'Belum Ditangani')
-                                        <option value="Sedang Ditangani">
-                                            Sedang Ditangani
-                                        </option>
-                                    @elseif ($item->status_penanganan === 'Sedang Ditangani')
-                                        <option value="Selesai">
-                                            Selesai
-                                        </option>
+            <h3>Daftar Laporan Penanganan</h3>
+
+            <div class="table-scroll">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Kode Laporan</th>
+                            <th>Judul Laporan</th>
+                            <th>Lokasi</th>
+                            <th>Keparahan</th>
+                            <th>Status Penanganan</th>
+                            <th>Perbarui Penanganan</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @forelse($laporan as $item)
+                            <tr>
+                                <td>{{ $item->kode_unik }}</td>
+
+                                <td>{{ $item->judul_laporan }}</td>
+
+                                <td>{{ $item->alamat_lokasi }}</td>
+
+                                <td>{{ $item->tingkat_keparahan }}</td>
+
+                                <td>
+                                    <span class="status">
+                                        {{ $item->status_penanganan }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @if($item->status_penanganan !== 'Selesai')
+
+                                        <form
+                                            method="POST"
+                                            action="{{ route('petugas.penanganan.update', $item->id_laporan) }}"
+                                            class="update-form"
+                                        >
+                                            @csrf
+
+                                            <select name="status_penanganan" required>
+                                                @if($item->status_penanganan === 'Belum Ditangani')
+                                                    <option value="Sedang Ditangani">
+                                                        Sedang Ditangani
+                                                    </option>
+                                                @elseif($item->status_penanganan === 'Sedang Ditangani')
+                                                    <option value="Selesai">
+                                                        Selesai
+                                                    </option>
+                                                @endif
+                                            </select>
+
+                                            <textarea
+                                                name="keterangan"
+                                                placeholder="Catatan tindakan penanganan..."
+                                                rows="3"
+                                                required
+                                            ></textarea>
+
+                                            <button type="submit" class="save-button">
+                                                Perbarui Status
+                                            </button>
+                                        </form>
+
+                                    @else
+
+                                        <span class="finished">
+                                            Penanganan selesai
+                                        </span>
+
                                     @endif
-                                </select>
+                                </td>
+                            </tr>
 
-                                <br><br>
+                        @empty
 
-                                <textarea
-                                    name="keterangan"
-                                    placeholder="Catatan tindakan penanganan..."
-                                    rows="3"
-                                    required
-                                ></textarea>
+                            <tr>
+                                <td colspan="6" class="empty">
+                                    Belum ada laporan yang perlu ditangani.
+                                </td>
+                            </tr>
 
-                                <br><br>
+                        @endforelse
 
-                                <button type="submit">
-                                    Perbarui Status
-                                </button>
-                            </form>
-                        @else
-                            <span>Penanganan selesai</span>
-                        @endif
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="6">
-                        Belum ada laporan yang perlu ditangani.
-                    </td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
+                    </tbody>
+                </table>
 
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
 
 </body>
 </html>

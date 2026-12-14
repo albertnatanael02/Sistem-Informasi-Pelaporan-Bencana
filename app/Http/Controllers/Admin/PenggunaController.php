@@ -131,4 +131,26 @@ class PenggunaController extends Controller
         return redirect()->route('admin.masyarakat.index')
             ->with('success', 'Password masyarakat berhasil direset kembali sesuai NIK!');
     }
+    public function destroy($id)
+    {
+        $id_masyarakat = (int) $id;
+
+        try {
+            $deleted = DB::table('masyarakat')
+                ->where('id_masyarakat', $id_masyarakat)
+                ->delete();
+
+            if (!$deleted) {
+                return back()->with('error', 'Data masyarakat tidak ditemukan.');
+            }
+
+            return redirect()->route('admin.masyarakat.index')
+                ->with('success', 'Akun masyarakat berhasil dihapus permanen!');
+        } catch (QueryException $e) {
+            if ($e->getCode() === '23503') {
+                return back()->with('error', 'Gagal menghapus: Akun masyarakat ini sudah memiliki riwayat laporan bencana di sistem.');
+            }
+            return back()->with('error', 'Terjadi kesalahan saat menghapus: ' . $e->getMessage());
+        }
+    }
 }
