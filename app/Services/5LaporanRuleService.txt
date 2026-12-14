@@ -1,0 +1,193 @@
+<?php
+
+namespace App\Services;
+
+class LaporanRuleService
+{
+    public function validasiKeputusanVerifikasi(string $statusSaatIni, string $keputusan, ?string $alasan): bool
+    {
+        if ($statusSaatIni !== 'Menunggu Verifikasi') {
+            return false;
+        }
+
+        if ($keputusan === 'Ditolak' && trim((string) $alasan) === '') {
+            return false;
+        }
+
+        return in_array($keputusan, ['Disetujui', 'Ditolak'], true);
+    }
+
+    public function validasiWilayahTugasPetugas(int $idDesaPetugas, int $idDesaLaporan): bool
+    {
+        return $idDesaPetugas === $idDesaLaporan;
+    }
+
+    public function cekBolehVerifikasi(
+        int $idDesaPetugas,
+        int $idDesaLaporan,
+        string $statusSaatIni,
+        string $keputusan,
+        ?string $alasan
+    ): array {
+        if (!$this->validasiWilayahTugasPetugas($idDesaPetugas, $idDesaLaporan)) {
+            return [
+                'valid' => false,
+                'pesan' => 'Laporan berada di luar wilayah tugas petugas.',
+            ];
+        }
+
+        if ($statusSaatIni !== 'Menunggu Verifikasi') {
+            return [
+                'valid' => false,
+                'pesan' => 'Laporan ini sudah diverifikasi sebelumnya.',
+            ];
+        }
+
+        if (!in_array($keputusan, ['Disetujui', 'Ditolak'], true)) {
+            return [
+                'valid' => false,
+                'pesan' => 'Keputusan verifikasi tidak valid.',
+            ];
+        }
+
+        if ($keputusan === 'Ditolak' && trim((string) $alasan) === '') {
+            return [
+                'valid' => false,
+                'pesan' => 'Alasan penolakan wajib diisi ketika menolak laporan.',
+            ];
+        }
+
+        return [
+            'valid' => true,
+            'pesan' => 'Verifikasi dapat diproses.',
+        ];
+    }
+
+    public function validasiSekolahUntukMbg(bool $jikaMbg, ?int $idSekolah): bool
+    {
+        if ($jikaMbg && empty($idSekolah)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    public function bolehUbahTingkatKeparahan(string $statusVerifikasi, ?string $tingkat = null): bool
+    {
+        if ($statusVerifikasi !== 'Disetujui') {
+            return false;
+        }
+
+        if ($tingkat !== null) {
+            return in_array($tingkat, ['Rendah', 'Sedang', 'Tinggi'], true);
+        }
+
+        return true;
+    }
+
+    /**
+     * Validasi alur transisi status penanganan (FR-03)
+     */
+    public function validasiTransisiStatusPenanganan(
+        string $statusVerifikasi,
+        string $statusLama,
+        string $statusBaru
+    ): array {
+        if ($statusVerifikasi !== 'Disetujui') {
+            return [
+                'valid' => false,
+                'pesan' => 'Status penanganan hanya dapat diubah untuk laporan yang sudah disetujui.',
+            ];
+        }
+
+        $alurValid = [
+            'Belum Ditangani' => ['Sedang Ditangani'],
+            'Sedang Ditangani' => ['Selesai'],
+            'Selesai' => [],
+        ];
+
+        if (!isset($alurValid[$statusLama]) || !in_array($statusBaru, $alurValid[$statusLama], true)) {
+            return [
+                'valid' => false,
+                'pesan' => "Transisi status dari '{$statusLama}' ke '{$statusBaru}' tidak diizinkan.",
+            ];
+        }
+
+        return [
+            'valid' => true,
+            'pesan' => 'Transisi status penanganan valid.',
+        ];
+    }
+
+    /**
+     * Warga hanya bisa menambah update jika laporan masih aktif (FR-06)
+     */
+    public function bolehTambahUpdateWarga(string $statusVerifikasi, string $statusPenanganan): bool
+    {
+        return $statusVerifikasi === 'Disetujui' && $statusPenanganan !== 'Selesai';
+    }
+
+    /**
+     * Sembunyikan identitas pribadi pelapor untuk tampilan publik (NFR-03 & UU PDP)
+     */
+    public function filterDataPublik(array $dataLaporan): array
+    {
+        unset($dataLaporan['nik'], $dataLaporan['nama_masyarakat'], $dataLaporan['no_hp']);
+
+        return $dataLaporan;
+    }
+
+    /**
+     * Pembatasan hak akses fitur berdasarkan peran pengguna (RBAC - NFR-03)
+     */
+    public function cekHakAksesFitur(string $role, string $fitur): bool
+    {
+        $izin = [
+            'admin' => ['kelola_petugas', 'kelola_wilayah', 'kelola_sekolah', 'lihat_semua_laporan'],
+            'petugas' => ['verifikasi_laporan', 'ubah_penanganan', 'terbitkan_pengumuman'],
+            'masyarakat' => ['buat_laporan', 'lihat_laporan_sendiri', 'update_laporan_sendiri'],
+            'guest' => ['buat_laporan', 'lihat_publik', 'lacak_kode_unik'],
+        ];
+
+        return isset($izin[$role]) && in_array($fitur, $izin[$role], true);
+    }
+
+    /**
+     * Cegah masyarakat mengakses atau memperbarui laporan milik akun lain (FR-06 & NFR-03)
+     */
+    public function bolehAksesLaporanPribadi(string $role, int $idUserLogin, int $idPemilikLaporan): bool
+    {
+        if (in_array($role, ['admin', 'petugas'], true)) {
+            return true;
+        }
+
+        return $role === 'masyarakat' && $idUserLogin === $idPemilikLaporan;
+    }
+
+
+/**
+     * Buat kode unik laporan dengan validasi tahun dan urutan (FR-01 & NFR-02)
+     */
+    public function buatKodeUnik(int $tahun, int $urutan): string
+    {
+        if ($tahun < 2000 || $tahun > 2100) {
+            throw new \InvalidArgumentException('Tahun tidak valid untuk pembuatan kode unik.');
+        }
+
+        if ($urutan <= 0) {
+            throw new \InvalidArgumentException('Nomor urutan laporan harus lebih besar dari nol.');
+        }
+
+        return sprintf('LAP-%d-%04d', $tahun, $urutan);
+    }
+
+    /**
+     * Validasi format kode unik saat warga melacak status laporan (FR-06 & NFR-02)
+     */
+    public function validasiFormatKodeUnik(string $kodeUnik): bool
+    {
+        $kodeBersih = strtoupper(trim($kodeUnik));
+
+        return (bool) preg_match('/^LAP-\d{4}-\d{4,}$/', $kodeBersih);
+    }
+}

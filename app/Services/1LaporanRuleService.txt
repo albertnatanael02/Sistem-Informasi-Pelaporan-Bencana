@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Services;
+
+class LaporanRuleService
+{
+    public function validasiKeputusanVerifikasi(string $statusSaatIni, string $keputusan, ?string $alasan): bool
+    {
+        if ($statusSaatIni !== 'Menunggu Verifikasi') {
+            return false;
+        }
+
+        if ($keputusan === 'Ditolak' && trim((string) $alasan) === '') {
+            return false;
+        }
+
+        return in_array($keputusan, ['Disetujui', 'Ditolak'], true);
+    }
+
+    public function validasiSekolahUntukMbg(bool $jikaMbg, ?int $idSekolah): bool
+    {
+        if ($jikaMbg && empty($idSekolah)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    public function bolehUbahTingkatKeparahan(string $statusVerifikasi): bool
+    {
+        return $statusVerifikasi === 'Disetujui';
+    }
+
+    public function buatKodeUnik(int $tahun, int $urutan): string
+    {
+        return sprintf('LAP-%d-%04d', $tahun, $urutan);
+    }
+}

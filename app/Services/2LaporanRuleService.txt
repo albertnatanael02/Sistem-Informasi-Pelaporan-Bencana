@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Services;
+
+class LaporanRuleService
+{
+    public function validasiKeputusanVerifikasi(string $statusSaatIni, string $keputusan, ?string $alasan): bool
+    {
+        if ($statusSaatIni !== 'Menunggu Verifikasi') {
+            return false;
+        }
+
+        if ($keputusan === 'Ditolak' && trim((string) $alasan) === '') {
+            return false;
+        }
+
+        return in_array($keputusan, ['Disetujui', 'Ditolak'], true);
+    }
+
+    public function validasiWilayahTugasPetugas(int $idDesaPetugas, int $idDesaLaporan): bool
+    {
+        return $idDesaPetugas === $idDesaLaporan;
+    }
+
+    /**
+     * Aturan lengkap verifikasi & penolakan laporan (FR-02 & NFR-02)
+     */
+    public function cekBolehVerifikasi(
+        int $idDesaPetugas,
+        int $idDesaLaporan,
+        string $statusSaatIni,
+        string $keputusan,
+        ?string $alasan
+    ): array {
+        if (!$this->validasiWilayahTugasPetugas($idDesaPetugas, $idDesaLaporan)) {
+            return [
+                'valid' => false,
+                'pesan' => 'Laporan berada di luar wilayah tugas petugas.',
+            ];
+        }
+
+        if ($statusSaatIni !== 'Menunggu Verifikasi') {
+            return [
+                'valid' => false,
+                'pesan' => 'Laporan ini sudah diverifikasi sebelumnya.',
+            ];
+        }
+
+        if (!in_array($keputusan, ['Disetujui', 'Ditolak'], true)) {
+            return [
+                'valid' => false,
+                'pesan' => 'Keputusan verifikasi tidak valid.',
+            ];
+        }
+
+        if ($keputusan === 'Ditolak' && trim((string) $alasan) === '') {
+            return [
+                'valid' => false,
+                'pesan' => 'Alasan penolakan wajib diisi ketika menolak laporan.',
+            ];
+        }
+
+        return [
+            'valid' => true,
+            'pesan' => 'Verifikasi dapat diproses.',
+        ];
+    }
+
+    public function validasiSekolahUntukMbg(bool $jikaMbg, ?int $idSekolah): bool
+    {
+        if ($jikaMbg && empty($idSekolah)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    public function bolehUbahTingkatKeparahan(string $statusVerifikasi): bool
+    {
+        return $statusVerifikasi === 'Disetujui';
+    }
+
+    public function buatKodeUnik(int $tahun, int $urutan): string
+    {
+        return sprintf('LAP-%d-%04d', $tahun, $urutan);
+    }
+}
+
